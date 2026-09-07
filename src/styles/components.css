@@ -348,7 +348,7 @@
 
 /* Grids whose cards carry long-form content (READMEs) need more room. */
 .card-grid--wide {
-  --card-min: 480px;
+  --card-min: 440px;
 }
 
 /* "Right now" facts card */

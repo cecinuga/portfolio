@@ -6,6 +6,8 @@
 export interface RepoReadme {
   repo: string
   url: string
+  /** Leading H1 of the README, lifted out of the body (null when absent). */
+  title: string | null
   /** First N source lines of the README markdown (code fences kept balanced). */
   markdown: string
   /** Whether the README continues past the preview. */
@@ -42,6 +44,48 @@ function sliceMarkdown(text: string, maxLines: number): { markdown: string; trun
   const fenceCount = sliced.filter((l) => /^\s*(```|~~~)/.test(l)).length
   if (fenceCount % 2 === 1) sliced.push('```')
   return { markdown: sliced.join('\n'), truncated: allLines.length > maxLines }
+}
+
+/** Reduces a heading to plain text: links, emphasis, code ticks and tags dropped. */
+function plainHeading(raw: string): string {
+  return raw
+    .replace(/<[^>]+>/g, '')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[`*_~]/g, '')
+    .trim()
+}
+
+/**
+ * Splits a leading H1 off the README (ATX `# x`, setext `x\n===` or `<h1>x</h1>`)
+ * so the card can show it once as its own heading instead of twice.
+ */
+function splitLeadingTitle(text: string): { title: string | null; body: string } {
+  const lines = text.split(/\r?\n/)
+  let i = 0
+  while (i < lines.length && lines[i].trim() === '') i += 1
+  if (i >= lines.length) return { title: null, body: text }
+
+  const rest = (from: number) => lines.slice(from).join('\n').replace(/^\s*\n/, '')
+
+  const atx = lines[i].match(/^\s{0,3}#\s+(.*?)\s*#*\s*$/)
+  if (atx) {
+    const title = plainHeading(atx[1])
+    if (title) return { title, body: rest(i + 1) }
+  }
+
+  const html = lines[i].match(/^\s*<h1[^>]*>(.*?)<\/h1>\s*$/i)
+  if (html) {
+    const title = plainHeading(html[1])
+    if (title) return { title, body: rest(i + 1) }
+  }
+
+  if (lines[i + 1] !== undefined && /^\s{0,3}=+\s*$/.test(lines[i + 1])) {
+    const title = plainHeading(lines[i])
+    if (title) return { title, body: rest(i + 2) }
+  }
+
+  return { title: null, body: text }
 }
 
 export interface LinkReadme {
@@ -107,13 +151,15 @@ export async function fetchRepoReadme(
   const url = `https://github.com/${repo}`
   const raw = await fetchRawReadme(repo)
   if (!raw) {
-    return { repo, url, markdown: '', truncated: false, assetBase: '', linkBase: '' }
+    return { repo, url, title: null, markdown: '', truncated: false, assetBase: '', linkBase: '' }
   }
 
-  const { markdown, truncated } = sliceMarkdown(raw.text, maxLines)
+  const { title, body } = splitLeadingTitle(raw.text)
+  const { markdown, truncated } = sliceMarkdown(body, maxLines)
   return {
     repo,
     url,
+    title,
     markdown,
     truncated,
     assetBase: `https://raw.githubusercontent.com/${repo}/${raw.branch}/`,

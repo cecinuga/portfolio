@@ -19,11 +19,11 @@ export function Projects() {
         loadingText="Fetching repositories from GitHub…"
       />
       {readmes && (
-        <div className="stack">
+        <div className="card-grid card-grid--wide">
           {readmes.map((readme) => (
             <article key={readme.repo} className="card project-card">
               <div className="project-card__head">
-                <h3>{readme.repo.split('/')[1] ?? readme.repo}</h3>
+                <h3>{readme.title ?? readme.repo.split('/')[1] ?? readme.repo}</h3>
                 <span className="project-card__repo">{readme.repo}</span>
               </div>
               <ReadmePreview readme={readme} />

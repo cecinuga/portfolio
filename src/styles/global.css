@@ -118,17 +118,12 @@ h1, h2, h3, h4 {
 /* ---------- layout ---------- */
 
 .app {
-  max-width: 1160px;
+  width: 100%;
+  max-width: 1320px;
   margin: 0 auto;
-  padding: 0 40px 90px;
+  padding: 0 clamp(18px, 4vw, 48px) clamp(64px, 8vw, 90px);
 }
 
 .page {
   animation: rise 0.5s ease both;
-}
-
-@media (max-width: 760px) {
-  .app {
-    padding: 0 20px 64px;
-  }
 }

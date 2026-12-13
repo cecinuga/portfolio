@@ -123,6 +123,16 @@
         "web-app": "https://eigshow.web.app/"
       }
     }
+    ,
+    {
+      "id": "EXP-004",
+      "title": "Style Transfer World Model v0.1",
+      "status": "ARCHIVED",
+      "description": "style Transfer with JEPA like model",
+      "link": {
+        "github": "https://github.com/cecinuga/ml-experiments/tree/main/style-transfer-world-model.v0.1"
+      }
+    }
   ],
   "blog": [
 

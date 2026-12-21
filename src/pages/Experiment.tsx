@@ -69,6 +69,7 @@ export function Experiment() {
         All experiments
       </Link>
       <div className="exp-card__meta">
+        {experiment.highlighted && <span className="exp-card__flag">Highlighted</span>}
         <StatusTag label={experiment.status} />
         <span className="exp-card__id">{experiment.id}</span>
       </div>

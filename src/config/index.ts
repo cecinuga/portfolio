@@ -19,6 +19,11 @@ export interface ExperimentEntry {
   status: string
   description: string
   link: ExperimentLinks | null
+  /**
+   * Shows the experiment first on the Experiments page, on a larger mustard
+   * card labelled "Highlighted". Leave it out for an ordinary card.
+   */
+  highlighted?: boolean
 }
 
 export interface BlogEntry {

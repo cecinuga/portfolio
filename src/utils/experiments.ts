@@ -9,6 +9,13 @@ export function experimentSlug(title: string): string {
     .replace(/^_+|_+$/g, '')
 }
 
+/** Highlighted experiments first; within each group the config order is kept. */
+export function sortHighlightedFirst(experiments: ExperimentEntry[]): ExperimentEntry[] {
+  return [...experiments].sort(
+    (a, b) => Number(b.highlighted ?? false) - Number(a.highlighted ?? false),
+  )
+}
+
 /** Resolves a route slug back to the configured experiment, if any. */
 export function findExperimentBySlug(slug: string): ExperimentEntry | undefined {
   return config.experiments.find(

@@ -1,28 +1,32 @@
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { config } from '../config'
 import { ArrowUpRightIcon } from '../components/Icons'
 import { PageHeader } from '../components/PageHeader'
 import { StatusTag } from '../components/StatusTag'
 import type { ExperimentEntry } from '../config'
 import { trackEvent } from '../utils/analytics'
-import { experimentSlug, formatLinkLabel } from '../utils/experiments'
+import { experimentSlug, formatLinkLabel, sortHighlightedFirst } from '../utils/experiments'
 
+/** One experiment. The title link covers the whole card; the other links sit above it. */
 function ExperimentCard({ experiment }: { experiment: ExperimentEntry }) {
-  const navigate = useNavigate()
   const links = experiment.link ? Object.entries(experiment.link) : []
   return (
     <article
-      className="card exp-card"
-      onClick={() => {
-        trackEvent('experiment_open', { title: experiment.title })
-        navigate(`/experiments/${experimentSlug(experiment.title)}`)
-      }}
+      className={`card cut exp-card${experiment.highlighted ? ' exp-card--highlighted' : ''}`}
+      data-id={experiment.id}
     >
       <div className="exp-card__meta">
         <StatusTag label={experiment.status} />
         <span className="exp-card__id">{experiment.id}</span>
       </div>
-      <h3 className="exp-card__title">{experiment.title}</h3>
+      <h3 className="exp-card__title">
+        <Link
+          to={`/experiments/${experimentSlug(experiment.title)}`}
+          onClick={() => trackEvent('experiment_open', { title: experiment.title })}
+        >
+          {experiment.title}
+        </Link>
+      </h3>
       <p className="exp-card__desc">{experiment.description}</p>
       {links.length > 0 && (
         <div className="link-row">
@@ -33,12 +37,11 @@ function ExperimentCard({ experiment }: { experiment: ExperimentEntry }) {
               href={href}
               target="_blank"
               rel="noreferrer"
-              onClick={(event) => {
-                event.stopPropagation()
+              onClick={() =>
                 trackEvent('experiment_link_click', { title: experiment.title, label })
-              }}
+              }
             >
-              {formatLinkLabel(label)} <ArrowUpRightIcon size={13} />
+              {formatLinkLabel(label)} <ArrowUpRightIcon size={14} />
             </a>
           ))}
         </div>
@@ -56,7 +59,7 @@ export function Experiments() {
         note="Small research studies from my lab time. Some are still running."
       />
       <div className="card-grid">
-        {config.experiments.map((experiment) => (
+        {sortHighlightedFirst(config.experiments).map((experiment) => (
           <ExperimentCard
             key={`${experiment.id}-${experiment.title}`}
             experiment={experiment}

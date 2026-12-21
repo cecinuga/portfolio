@@ -19,6 +19,12 @@ export interface ExperimentEntry {
   status: string
   description: string
   link: ExperimentLinks | null
+  /**
+   * Features the experiment: it moves to the top of the list as a full-width
+   * plate. Leave it out for a normal card, and set it on two at most, because
+   * a highlight only works while it is rare.
+   */
+  highlighted?: boolean
 }
 
 export interface BlogEntry {

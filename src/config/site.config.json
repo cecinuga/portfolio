@@ -84,7 +84,8 @@
       "description": "The training scaling law of recurrent networks",
       "link": {
         "github": "https://github.com/cecinuga/thorcino/tree/main/examples/recurrent/scaling_law"
-      }
+      },
+      "highlighted": true
     },
     {
       "id": "EXP-002",
@@ -121,7 +122,8 @@
       "link": {
         "github": "https://github.com/cecinuga/eigshow/",
         "web-app": "https://eigshow.web.app/"
-      }
+      },
+      "highlighted": true
     }
   ],
   "blog": [

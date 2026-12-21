@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Ribbon } from './Ribbon'
 
 interface PageHeaderProps {
   kicker: string
@@ -10,7 +11,7 @@ interface PageHeaderProps {
   variant?: 'default' | 'feature'
 }
 
-/** Standard page heading block with kicker line and optional note. */
+/** Standard page heading block with kicker line and optional note, beside the ribbon. */
 export function PageHeader({
   kicker,
   title,
@@ -22,12 +23,15 @@ export function PageHeader({
     variant === 'feature' ? 'page-header page-header--feature' : 'page-header'
   return (
     <div className={rootClass}>
-      <div className="page-header__kicker">{kicker}</div>
-      <div className="page-header__row">
-        <h1 className="page-header__title">{title}</h1>
-        {action}
+      <Ribbon variant="turn" />
+      <div className="page-header__text">
+        <div className="page-header__kicker">{kicker}</div>
+        <div className="page-header__row">
+          <h1 className="page-header__title">{title}</h1>
+          {action}
+        </div>
+        {note && <p className="page-header__note">{note}</p>}
       </div>
-      {note && <p className="page-header__note">{note}</p>}
     </div>
   )
 }

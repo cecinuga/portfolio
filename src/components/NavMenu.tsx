@@ -5,7 +5,7 @@ interface NavMenuProps {
   pages: PageLink[]
 }
 
-/** Pill navigation to the site pages. */
+/** Page selector: interlocked keys, the current one stays down with its lamp lit. */
 export function NavMenu({ pages }: NavMenuProps) {
   return (
     <nav className="nav-menu" aria-label="Main navigation">
@@ -15,7 +15,7 @@ export function NavMenu({ pages }: NavMenuProps) {
           to={page.path}
           end={page.path === '/'}
           className={({ isActive }) =>
-            `nav-menu__link${isActive ? ' nav-menu__link--active' : ''}`
+            `key nav-menu__link${isActive ? ' nav-menu__link--active' : ''}`
           }
         >
           {page.label}

@@ -43,7 +43,7 @@ export function Experiment() {
   if (!experiment) {
     return (
       <main className="page detail">
-        <Link to="/experiments" className="back-button">
+        <Link to="/experiments" className="key back-button">
           <ArrowLeftIcon size={14} />
           All experiments
         </Link>
@@ -62,20 +62,20 @@ export function Experiment() {
     <main className="page detail">
       <Link
         to="/experiments"
-        className="back-button"
+        className="key back-button"
         onClick={() => trackEvent('experiment_back_click', { id: experiment.id })}
       >
         <ArrowLeftIcon size={14} />
         All experiments
       </Link>
-      <div className="exp-card__meta" style={{ marginBottom: 16 }}>
+      <div className="exp-card__meta">
         <StatusTag label={experiment.status} />
         <span className="exp-card__id">{experiment.id}</span>
       </div>
       <h1 className="detail__title">{experiment.title}</h1>
       <p className="detail__note">{experiment.description}</p>
       {linkEntries.length > 0 && (
-        <div className="link-row" style={{ marginBottom: 36 }}>
+        <div className="link-row">
           {linkEntries.map(([label, href]) => (
             <a
               key={label}
@@ -107,7 +107,7 @@ export function Experiment() {
             />
           </Panel>
         ) : (
-          <div className="card" style={{ color: 'var(--muted)' }}>
+          <div className="card">
             README not found — open the links above to browse the code on
             GitHub.
           </div>

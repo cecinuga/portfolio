@@ -1,6 +1,6 @@
 import { config } from '../config'
 
-/** Site footer. */
+/** Site footer: the machine's ventilation slots and the credits. */
 export function Footer() {
   return (
     <footer className="footer">

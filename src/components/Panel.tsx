@@ -5,7 +5,7 @@ interface PanelProps {
   children: ReactNode
 }
 
-/** Rounded surface container with a small pill label. */
+/** Sheet of listing paper with a typed label. */
 export function Panel({ label, children }: PanelProps) {
   return (
     <section className="panel">

@@ -1,53 +1,87 @@
 /* ============================================================
-   Organic — warm, rounded design system
+   Tasto Rosso: an Italian office machine from the seventies.
+
+   1. One red key. --red-key marks the one thing to press on a
+      surface. Never use it for errors, links or decoration.
+   2. The machine performs, the paper informs. What people read
+      is still, dark type on --paper.
+   3. The radius names the material: paper, key, shell, lamp.
    ============================================================ */
 
 :root {
-  --font-heading: 'Caprasimo', serif;
-  --font-body: 'Figtree', system-ui, sans-serif;
+  --font-display: Michroma, 'Eurostile Extended', 'Arial Black', sans-serif;
+  --font-body: Archivo, 'Helvetica Neue', Arial, sans-serif;
+  --font-typed: 'Courier Prime', 'Courier New', monospace;
+
+  --radius-paper: 4px;
+  --radius-key: 10px;
+  --radius-shell: 28px;
+  --radius-round: 999px;
 }
 
-/* --- light: cream and sand, terracotta + sage accents --- */
+/* --- light: the day shift --- */
 :root,
 :root[data-theme='light'] {
-  --bg: #f5ead8;
-  --surface: #ebddc5;
-  --card: #f9f4ed;
-  --text: #201e1d;
-  --muted: #645c50;
-  --divider: rgba(32, 30, 29, 0.16);
-  --accent: #c67139;
-  --accent-hi: #b2622d;
-  --accent-deep: #8c491a;
-  --accent-tint: #ffe1d0;
-  --accent-tint-ink: #643312;
-  --sage: #7a8a5e;
-  --sage-tint: #e1eecc;
-  --sage-ink: #3d472b;
-  --on-accent: #fff2eb;
-  --shadow: 0 3px 10px rgba(46, 43, 37, 0.14);
-  --shadow-lg: 0 12px 32px rgba(46, 43, 37, 0.2);
+  color-scheme: light;
+  --enamel: #cfe0da;
+  --enamel-deep: #b3cbc3;
+  --paper: #fbfaf4;
+  --paper-band: #e8f1eb;
+  --ink: #12292b;
+  --ink-soft: #385153;
+  --line: #5f7f7a;
+  --petrol: #1c5a5e;
+  --petrol-dark: #0f3b3e;
+  --on-petrol: #f7fbf6;
+  --petrol-ink: #14525a;
+  --sea: #5aa79d;
+  --mustard: #f2b531;
+  --mustard-dark: #a86f0a;
+  --on-mustard: #12292b;
+  --key: #fdfcf6;
+  --key-skirt: #93aba3;
+  --on-key: #12292b;
+  --red-key: #d4301f;
+  --red-key-skirt: #8a1a0f;
+  --on-red: #ffffff;
+  --shell: #f3f1e7;
+  --tube: #0b1f1d;
+  --phosphor: #84e8be;
+  --shadow-key: 0 5px 0 #93aba3, 0 9px 10px rgba(18,41,43,0.2);
+  --shadow-paper: 3px 5px 0 rgba(18,41,43,0.07), 8px 16px 30px rgba(18,41,43,0.13);
+  --shadow-shell: inset 0 2px 0 rgba(255,255,255,0.16), 0 7px 0 #0f3b3e, 8px 20px 30px rgba(18,41,43,0.22);
 }
 
-/* --- dark: warm near-black, the same ramps lifted --- */
+/* --- dark: the night shift. Red, mustard and the tube stay as they are --- */
 :root[data-theme='dark'] {
-  --bg: #26231f;
-  --surface: #312d27;
-  --card: #3a352d;
-  --text: #f5ead8;
-  --muted: #c0b6a5;
-  --divider: rgba(245, 234, 216, 0.16);
-  --accent: #d67f48;
-  --accent-hi: #f6a06b;
-  --accent-deep: #ffc6a5;
-  --accent-tint: #4b2f16;
-  --accent-tint-ink: #ffc6a5;
-  --sage: #aebf92;
-  --sage-tint: #3d472b;
-  --sage-ink: #ccdbb2;
-  --on-accent: #fff2eb;
-  --shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+  --enamel: #0f2528;
+  --enamel-deep: #081719;
+  --paper: #1a383b;
+  --paper-band: #1f4145;
+  --ink: #edf5ef;
+  --ink-soft: #b3cbc5;
+  --line: #7fa49e;
+  --petrol: #256c6f;
+  --petrol-dark: #123f42;
+  --on-petrol: #f7fbf6;
+  --petrol-ink: #93dace;
+  --sea: #3f8f88;
+  --mustard: #f2b531;
+  --mustard-dark: #a86f0a;
+  --on-mustard: #12292b;
+  --key: #2a5054;
+  --key-skirt: #071416;
+  --on-key: #edf5ef;
+  --red-key: #d4301f;
+  --red-key-skirt: #6e140b;
+  --on-red: #ffffff;
+  --shell: #e6e2d3;
+  --tube: #0b1f1d;
+  --phosphor: #84e8be;
+  --shadow-key: 0 5px 0 #071416, 0 9px 10px rgba(0,0,0,0.35);
+  --shadow-paper: 3px 5px 0 rgba(0,0,0,0.2), 8px 16px 30px rgba(0,0,0,0.32);
+  --shadow-shell: inset 0 2px 0 rgba(255,255,255,0.1), 0 7px 0 #123f42, 8px 20px 30px rgba(0,0,0,0.4);
 }
 
 * {
@@ -57,27 +91,29 @@
 }
 
 body {
-  background: var(--bg);
-  color: var(--text);
+  background: var(--enamel);
+  color: var(--ink);
   font-family: var(--font-body);
-  font-size: 15.5px;
+  font-size: 16px;
   line-height: 1.6;
-  min-height: 100vh;
-  transition: background 0.35s ease, color 0.35s ease;
+  overflow-x: clip;
 }
 
 a {
-  color: var(--accent-deep);
+  color: var(--petrol-ink);
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--mustard);
+  text-underline-offset: 4px;
 }
 
 a:hover {
-  color: var(--accent-hi);
+  text-decoration-color: currentColor;
 }
 
 ::selection {
-  background: rgba(198, 113, 57, 0.3);
+  background: var(--mustard);
+  color: var(--on-mustard);
 }
 
 :focus {
@@ -85,27 +121,15 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }
 
 h1, h2, h3, h4 {
-  font-family: var(--font-heading);
+  font-family: var(--font-display);
   font-weight: 400;
-  line-height: 1.12;
+  line-height: 1.3;
   letter-spacing: -0.015em;
-}
-
-/* ---------- shared animations ---------- */
-
-@keyframes rise {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-12px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -118,12 +142,7 @@ h1, h2, h3, h4 {
 /* ---------- layout ---------- */
 
 .app {
-  width: 100%;
   max-width: 1320px;
   margin: 0 auto;
-  padding: 0 clamp(18px, 4vw, 48px) clamp(64px, 8vw, 90px);
-}
-
-.page {
-  animation: rise 0.5s ease both;
+  padding: 0 clamp(16px, 4vw, 48px) 48px;
 }

@@ -24,11 +24,9 @@ export function Blog() {
               subtitle={post.id}
               period={post.date}
             >
-              <p style={{ color: 'var(--muted)', marginTop: 8 }}>
-                {post.excerpt}
-              </p>
+              <p>{post.excerpt}</p>
               {post.link && (
-                <p style={{ marginTop: 8 }}>
+                <p className="timeline-item__more">
                   <a href={post.link} target="_blank" rel="noreferrer">
                     Read the full post
                   </a>

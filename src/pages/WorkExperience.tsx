@@ -8,7 +8,7 @@ import { findSection, type ResumeEntry } from '../utils/resumeParser'
 
 function EntryBullets({ bullets }: { bullets: string[] }) {
   return (
-    <ul className="entry-bullets" style={{ marginTop: 12 }}>
+    <ul className="entry-bullets">
       {bullets.map((bullet) => (
         <li key={bullet}>{bullet}</li>
       ))}

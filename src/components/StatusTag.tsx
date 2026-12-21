@@ -13,7 +13,7 @@ const VARIANT_BY_STATUS: Record<string, StatusVariant> = {
   OFFLINE: 'danger',
 }
 
-/** Small pill status badge; infers color from known statuses. */
+/** Status lamp with its word; infers how it is lit from known statuses. */
 export function StatusTag({ label, variant }: StatusTagProps) {
   const resolved = variant ?? VARIANT_BY_STATUS[label.toUpperCase()] ?? 'muted'
   return <span className={`status-tag status-tag--${resolved}`}>{label}</span>

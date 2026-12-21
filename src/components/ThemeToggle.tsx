@@ -2,20 +2,27 @@ import { useTheme } from '../theme/ThemeContext'
 import { trackEvent } from '../utils/analytics'
 import { MoonIcon, SunIcon } from './Icons'
 
-/** Switch between the warm light and warm dark themes. */
+/** Two-position slide switch between the day and night themes. */
 export function ThemeToggle() {
   const { theme, toggleTheme } = useTheme()
   return (
     <button
-      className="icon-button theme-toggle"
+      type="button"
+      className="theme-toggle"
+      role="switch"
+      aria-checked={theme === 'dark'}
       onClick={() => {
         trackEvent('theme_toggle', { to: theme === 'dark' ? 'light' : 'dark' })
         toggleTheme()
       }}
       title="Toggle theme"
-      aria-label="Toggle color theme"
+      aria-label="Dark theme"
     >
-      {theme === 'dark' ? <SunIcon size={17} /> : <MoonIcon size={17} />}
+      <SunIcon size={18} />
+      <MoonIcon size={18} />
+      <span className="theme-toggle__knob" aria-hidden="true">
+        {theme === 'dark' ? <MoonIcon size={18} /> : <SunIcon size={18} />}
+      </span>
     </button>
   )
 }

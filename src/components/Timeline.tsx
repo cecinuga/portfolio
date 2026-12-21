@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { PunchedTape } from './Punched'
 
 interface TimelineProps {
   children: ReactNode
@@ -16,7 +17,7 @@ interface TimelineItemProps {
   children?: ReactNode
 }
 
-/** One entry on the vertical timeline. */
+/** One sheet on the timeline, beside a tape punched with its subtitle in ASCII. */
 export function TimelineItem({
   title,
   subtitle,
@@ -25,15 +26,13 @@ export function TimelineItem({
 }: TimelineItemProps) {
   return (
     <article className="timeline-item">
-      <span className="timeline-item__node" aria-hidden="true" />
-      {period && (
-        <div className="timeline-item__meta">
-          <span className="timeline-item__period">{period}</span>
-        </div>
-      )}
-      <h2 className="timeline-item__title">{title}</h2>
-      {subtitle && <span className="timeline-item__subtitle">{subtitle}</span>}
-      {children}
+      <PunchedTape text={subtitle ?? title} />
+      <div className="timeline-item__sheet">
+        {period && <div className="timeline-item__period">{period}</div>}
+        <h2 className="timeline-item__title">{title}</h2>
+        {subtitle && <span className="timeline-item__subtitle">{subtitle}</span>}
+        {children}
+      </div>
     </article>
   )
 }

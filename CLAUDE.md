@@ -4,11 +4,11 @@ System prompt / operating guide for this project. Read this before making change
 
 ## Purpose
 
-This is **TERMINAL // MM-01**, the personal portfolio of Matteo Marchetti — a
-software engineer focused on machine learning, deep learning and neural networks.
-It presents an operator profile, work experience, projects, experiments and a
-blog through a single-page application styled as a brutalist / urbex "abandoned
-data vault" terminal.
+This is the personal portfolio of Matteo Marchetti — a software engineer focused
+on machine learning, deep learning and neural networks. It presents a profile,
+work experience, projects, experiments and a blog through a single-page
+application designed as a series of ukiyo-e woodblock prints: a band of Prussian
+blue, a landscape with the page title set in its sky, then content on plain paper.
 
 Two design principles drive the whole codebase:
 
@@ -25,8 +25,10 @@ Two design principles drive the whole codebase:
 - **UI:** React 19 (`react`, `react-dom`).
 - **Routing:** `react-router-dom` v7 (`BrowserRouter`, client-side routes).
 - **Build tool:** Vite 6 with `@vitejs/plugin-react`. Build = `tsc -b && vite build`.
-- **Styling:** Plain CSS in `src/styles/` (`global.css`, `components.css`); theming
-  via a `data-theme` attribute on `<html>` (dark/light).
+- **Styling:** Plain CSS in `src/styles/`: `global.css` (colour, type and pattern
+  tokens, page ground, layout), `components.css` (the rest), `motifs/` (textile
+  patterns used as masks). Theming via a `data-theme` attribute on `<html>`
+  (dark/light).
 - **Hosting/deploy:** Firebase Hosting. `npm run deploy` runs the build then
   `firebase deploy`. SPA rewrites all routes to `/index.html` (see `firebase.json`).
 - **No state library, no CSS framework, no test runner** are currently configured.
@@ -49,6 +51,12 @@ npm run deploy     # build + firebase deploy
   interface (and sub-interfaces: `SocialLink`, `PageLink`, `ExperimentEntry`,
   `BlogEntry`, …) and exports a typed `config` object. **Add new content types by
   extending these interfaces and the JSON together.**
+- `experiments[].highlighted` — optional boolean. `true` moves the entry to the
+  front of the Experiments page and gives it a large card with its own print:
+
+  ```json
+  { "id": "EXP-001", "title": "Full Factorial Experiment", "highlighted": true }
+  ```
 
 ### Routing / shell (`src/App.tsx`, `src/main.tsx`)
 
@@ -65,9 +73,30 @@ One component per route (`Home`, `About`, `Experiments`, `Projects`,
 ### Components (`src/components/`)
 
 Presentational, reusable building blocks: `Header`, `Footer`, `NavMenu`,
-`PageHeader`, `Panel`, `Timeline`, `ReadmePreview`, `SocialBar`, `SocialIcon`,
-`StateLine`, `StatusTag`, `ThemeToggle`. Keep them dumb — data fetching lives in
-hooks, content lives in config.
+`PageHeader`, `Panel`, `Print`, `Timeline`, `ReadmePreview`, `SocialBar`,
+`SocialIcon`, `StateLine`, `StatusTag`, `HighlightTag`, `ThemeToggle`. Keep them
+dumb — data fetching lives in hooks, content lives in config.
+
+### Prints (`src/components/Print.tsx`, `src/components/print/`)
+
+`Print` is the landscape behind a page title (and on highlighted experiment
+cards): flat SVG cut-outs standing at different depths, seen by a camera that
+tilts a few degrees with the pointer and the scroll. It fills its positioned
+parent, is `aria-hidden`, pauses off screen and holds still under
+`prefers-reduced-motion`.
+
+- `scenes.ts` — the scenes as typed data: planes from back to front, plus the
+  word on the cartouche. One per page: `wave` (Home), `kites` (Experiments),
+  `ships` (Projects), `tokaido` (Work Experience), `shower` (Blog); `kite1`–`kite3`
+  for highlighted cards.
+- `art.ts` — the drawings, about 200 KB of SVG paths. Only `Cutouts.tsx` imports
+  it, and `Print` loads that lazily, so keep every other import of it type-only.
+- `useCamera.ts` — pointer/scroll tilt and the off-screen pause.
+
+To add a print for a new page: add its name to `SceneName` and its planes to
+`SCENES`, then pass it to `<PageHeader print="…" />`. Keep the upper left of the
+scene empty (the title goes there), and set `mx` where a cut-out has to move on
+narrow screens.
 
 ### Data hooks (`src/hooks/`)
 
@@ -89,7 +118,8 @@ hooks, content lives in config.
 
 Context provider holding `theme` (`'dark' | 'light'`) + `toggleTheme`. Persists to
 `localStorage` (`portfolio-theme`, default dark) and reflects the current theme via
-`document.documentElement.dataset.theme`, which CSS keys off.
+`document.documentElement.dataset.theme`, which CSS keys off. Light is the day
+print, dark the night print; both redefine the same tokens in `global.css`.
 
 ### Resume delivery (`vite.config.ts`)
 
@@ -105,6 +135,8 @@ replaced with real data.
   yet configurable, prefer adding a config field over hardcoding.
 - Keep components presentational; put fetching in a hook built on `useAsync`.
 - Everything runs client-side — never assume a backend, secrets, or auth.
-- Match the existing terminal/brutalist voice (uppercase labels, boot-log lines)
-  when adding UI copy.
+- Take every colour from the tokens in `global.css`. The `--plate-*` ones belong to
+  the drawings and patterns; don't set text in them.
+- In prints, animate `transform` only, and keep text clear of the drawings.
+- Write UI copy short and plain, in sentence case.
 - After changes, verify with `npm run build` (it type-checks) before deploying.

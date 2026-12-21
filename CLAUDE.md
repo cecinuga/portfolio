@@ -4,11 +4,11 @@ System prompt / operating guide for this project. Read this before making change
 
 ## Purpose
 
-This is **TERMINAL // MM-01**, the personal portfolio of Matteo Marchetti — a
-software engineer focused on machine learning, deep learning and neural networks.
-It presents an operator profile, work experience, projects, experiments and a
-blog through a single-page application styled as a brutalist / urbex "abandoned
-data vault" terminal.
+This is the personal portfolio of Matteo Marchetti — a software engineer focused
+on machine learning, deep learning and neural networks. It presents a profile,
+work experience, projects, experiments and a blog through a single-page
+application styled after the desktop computers of the seventies: enamel, moulded
+keys, punched tape and listing paper.
 
 Two design principles drive the whole codebase:
 
@@ -25,8 +25,10 @@ Two design principles drive the whole codebase:
 - **UI:** React 19 (`react`, `react-dom`).
 - **Routing:** `react-router-dom` v7 (`BrowserRouter`, client-side routes).
 - **Build tool:** Vite 6 with `@vitejs/plugin-react`. Build = `tsc -b && vite build`.
-- **Styling:** Plain CSS in `src/styles/` (`global.css`, `components.css`); theming
-  via a `data-theme` attribute on `<html>` (dark/light).
+- **Styling:** Plain CSS in `src/styles/` (`global.css` holds the tokens and the
+  base, `components.css` the components); theming via a `data-theme` attribute on
+  `<html>` (dark/light). Fonts come from Google Fonts, linked in `index.html`.
+- **3D:** `three`, used only by the computer on the home page and loaded on demand.
 - **Hosting/deploy:** Firebase Hosting. `npm run deploy` runs the build then
   `firebase deploy`. SPA rewrites all routes to `/index.html` (see `firebase.json`).
 - **No state library, no CSS framework, no test runner** are currently configured.
@@ -47,8 +49,13 @@ npm run deploy     # build + firebase deploy
 - `site.config.json` — the single source of truth for all site content.
 - `index.ts` — typed accessor. Imports the JSON, declares the `SiteConfig`
   interface (and sub-interfaces: `SocialLink`, `PageLink`, `ExperimentEntry`,
-  `BlogEntry`, …) and exports a typed `config` object. **Add new content types by
-  extending these interfaces and the JSON together.**
+  `BlogEntry`, `MachineCopy`, …) and exports a typed `config` object. **Add new
+  content types by extending these interfaces and the JSON together.**
+
+**Highlighting an experiment:** add `"highlighted": true` to its entry in
+`experiments`. It moves to the top of the Experiments page on a larger mustard
+card, in config order, and carries a "Highlighted" label there and on its own
+page. One or two at a time read best. With none, the page is the plain grid.
 
 ### Routing / shell (`src/App.tsx`, `src/main.tsx`)
 
@@ -66,8 +73,22 @@ One component per route (`Home`, `About`, `Experiments`, `Projects`,
 
 Presentational, reusable building blocks: `Header`, `Footer`, `NavMenu`,
 `PageHeader`, `Panel`, `Timeline`, `ReadmePreview`, `SocialBar`, `SocialIcon`,
-`StateLine`, `StatusTag`, `ThemeToggle`. Keep them dumb — data fetching lives in
-hooks, content lives in config.
+`StateLine`, `StatusTag`, `ThemeToggle`, `Ribbon` (the three stripes) and
+`Punched` (tape and card strip, whose holes are the ASCII codes of a text). Keep
+them dumb — data fetching lives in hooks, content lives in config.
+
+### The machine (`src/components/machine/`)
+
+The computer on the home page, where a small neural network really trains.
+
+- `mlp.ts` — the network (2 → 10 → 10 → 1, Adam) and its datasets. No DOM.
+- `trainer.ts` — trains it a few epochs per frame and draws the picture of the
+  screen on a plain canvas.
+- `scene.ts` — the three.js model. Only `Machine.tsx` imports it, dynamically, so
+  three.js stays out of the main bundle. Keep it that way.
+- `Machine.tsx` — ties them together: one loop that sleeps when nothing moves,
+  the red key, dragging and typing. Without WebGL the flat canvas stays; with
+  reduced motion the network appears already trained.
 
 ### Data hooks (`src/hooks/`)
 
@@ -88,7 +109,7 @@ hooks, content lives in config.
 ### Theme (`src/theme/ThemeContext.tsx`)
 
 Context provider holding `theme` (`'dark' | 'light'`) + `toggleTheme`. Persists to
-`localStorage` (`portfolio-theme`, default dark) and reflects the current theme via
+`localStorage` (`portfolio-theme`, default light) and reflects the current theme via
 `document.documentElement.dataset.theme`, which CSS keys off.
 
 ### Resume delivery (`vite.config.ts`)
@@ -105,6 +126,8 @@ replaced with real data.
   yet configurable, prefer adding a config field over hardcoding.
 - Keep components presentational; put fetching in a hook built on `useAsync`.
 - Everything runs client-side — never assume a backend, secrets, or auth.
-- Match the existing terminal/brutalist voice (uppercase labels, boot-log lines)
-  when adding UI copy.
+- Match the existing voice when adding UI copy: plain sentences in sentence case.
+- Style with the tokens in `global.css`. The three rules at the top of that file
+  hold the look together: red marks only the key to press, the machine performs
+  while the paper informs, and the corner radius says what a thing is made of.
 - After changes, verify with `npm run build` (it type-checks) before deploying.

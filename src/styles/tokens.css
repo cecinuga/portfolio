@@ -1,0 +1,92 @@
+/* ============================================================
+   Gradient City — design tokens
+   Night ("dark") is the default, day ("light") the same city overexposed.
+   `city-*` and `sky-*` belong to the 3D stage, which reads them from here.
+   ============================================================ */
+
+:root, [data-theme='dark'] {
+  --bg: #071318;
+  --surface: #0d2028;
+  --raised: #153340;
+  --text: #eaf4f1;
+  --muted: #a3bcc0;
+  --edge: #24454f;
+  --edge-strong: #5d8894;
+  --signal: #f7e733;
+  --signal-hover: #fff79a;
+  --on-signal: #0a171c;
+  --on-signal-muted: #3b4214;
+  --ice: #74e6ec;
+  --ice-hover: #c2f8fa;
+  --ice-tint: #0f3b44;
+  --flare: #ff6b7d;
+  --flare-tint: #431522;
+  --focus: #f7e733;
+  --sky-top: #050e12;
+  --sky-low: #1d5561;
+  --sky-scrim: #071318;
+  --city-fog: #184852;
+  --city-roof: #2c6470;
+  --city-side-a: #091a20;
+  --city-side-b: #0f2a33;
+  --city-window-a: #f2dc6a;
+  --city-window-b: #74e6ec;
+  --city-low: #f7e733;
+  --city-trace: #ff4d66;
+  --city-sign-ink: #0a171c;
+  --city-sign-1: #f7e733;
+  --city-sign-2: #74e6ec;
+  --city-sign-3: #ff6b7d;
+}
+
+[data-theme='light'] {
+  --bg: #eef0e6;
+  --surface: #ffffff;
+  --raised: #dfe5d9;
+  --text: #0a171c;
+  --muted: #43555b;
+  --edge: #c2cabd;
+  --edge-strong: #61757b;
+  --signal: #f7e733;
+  --signal-hover: #ffd91a;
+  --on-signal: #0a171c;
+  --on-signal-muted: #3b4214;
+  --ice: #00656f;
+  --ice-hover: #00414a;
+  --ice-tint: #d0ecec;
+  --flare: #bf0f38;
+  --flare-tint: #ffdde2;
+  --focus: #0a171c;
+  --sky-top: #f7e733;
+  --sky-low: #fbf08a;
+  --sky-scrim: #f7e733;
+  --city-fog: #f8ea5e;
+  --city-roof: #ffffff;
+  --city-side-a: #0f2a31;
+  --city-side-b: #1f4b55;
+  --city-window-a: #f7e733;
+  --city-window-b: #ffffff;
+  --city-low: #e8203f;
+  --city-trace: #e8203f;
+  --city-sign-ink: #0a171c;
+  --city-sign-1: #ffffff;
+  --city-sign-2: #f7e733;
+  --city-sign-3: #ff8a9a;
+}
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 14px;
+  --space-4: 22px;
+  --space-5: 32px;
+  --space-6: 56px;
+  --space-7: 96px;
+  --radius-none: 0px;
+  --cut-sm: 8px;
+  --cut-md: 16px;
+  --cut-lg: 36px;
+  --font-display: Tektur, 'Arial Narrow', sans-serif;
+  --font-body: Saira, system-ui, sans-serif;
+  --font-mono: 'Sometype Mono', ui-monospace, Menlo, Consolas, monospace;
+}

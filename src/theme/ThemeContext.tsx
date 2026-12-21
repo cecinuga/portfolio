@@ -20,7 +20,7 @@ const STORAGE_KEY = 'portfolio-theme'
 
 function initialTheme(): Theme {
   const stored = localStorage.getItem(STORAGE_KEY)
-  return stored === 'light' || stored === 'dark' ? stored : 'light'
+  return stored === 'light' || stored === 'dark' ? stored : 'dark'
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {

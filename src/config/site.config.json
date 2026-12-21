@@ -82,6 +82,7 @@
       "title": "Full Factorial Experiment",
       "status": "ARCHIVED",
       "description": "The training scaling law of recurrent networks",
+      "highlighted": true,
       "link": {
         "github": "https://github.com/cecinuga/thorcino/tree/main/examples/recurrent/scaling_law"
       }
@@ -118,6 +119,7 @@
       "title": "Eigshow — interactive web app",
       "status": "ARCHIVED",
       "description": "Interactive eigshow web app to visualize eigenstuffs",
+      "highlighted": true,
       "link": {
         "github": "https://github.com/cecinuga/eigshow/",
         "web-app": "https://eigshow.web.app/"

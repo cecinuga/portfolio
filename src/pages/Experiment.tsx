@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { HighlightTag } from '../components/HighlightTag'
 import { ArrowLeftIcon, ArrowUpRightIcon } from '../components/Icons'
 import { MarkdownView } from '../components/MarkdownView'
 import { Panel } from '../components/Panel'
@@ -69,6 +70,7 @@ export function Experiment() {
         All experiments
       </Link>
       <div className="exp-card__meta">
+        {experiment.highlighted && <HighlightTag />}
         <StatusTag label={experiment.status} />
         <span className="exp-card__id">{experiment.id}</span>
       </div>

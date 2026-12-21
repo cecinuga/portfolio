@@ -1,28 +1,62 @@
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { config } from '../config'
+import { HighlightTag } from '../components/HighlightTag'
 import { ArrowUpRightIcon } from '../components/Icons'
 import { PageHeader } from '../components/PageHeader'
+import { Print } from '../components/Print'
 import { StatusTag } from '../components/StatusTag'
 import type { ExperimentEntry } from '../config'
 import { trackEvent } from '../utils/analytics'
-import { experimentSlug, formatLinkLabel } from '../utils/experiments'
+import {
+  experimentSlug,
+  formatLinkLabel,
+  highlightedFirst,
+} from '../utils/experiments'
 
-function ExperimentCard({ experiment }: { experiment: ExperimentEntry }) {
+/** Scenes for the highlighted cards, handed out in turn. */
+const KITES = ['kite1', 'kite2', 'kite3'] as const
+
+interface ExperimentCardProps {
+  experiment: ExperimentEntry
+  /** Position on the page; highlighted cards take their kite from it. */
+  index: number
+}
+
+function ExperimentCard({ experiment, index }: ExperimentCardProps) {
   const navigate = useNavigate()
   const links = experiment.link ? Object.entries(experiment.link) : []
+  const path = `/experiments/${experimentSlug(experiment.title)}`
+  const trackOpen = () => trackEvent('experiment_open', { title: experiment.title })
   return (
     <article
-      className="card exp-card"
+      className={`card exp-card${experiment.highlighted ? ' exp-card--highlighted' : ''}`}
       onClick={() => {
-        trackEvent('experiment_open', { title: experiment.title })
-        navigate(`/experiments/${experimentSlug(experiment.title)}`)
+        trackOpen()
+        navigate(path)
       }}
     >
+      {experiment.highlighted && (
+        <div className="exp-card__art">
+          <Print name={KITES[index % KITES.length]} />
+        </div>
+      )}
       <div className="exp-card__meta">
+        {experiment.highlighted && <HighlightTag />}
         <StatusTag label={experiment.status} />
         <span className="exp-card__id">{experiment.id}</span>
       </div>
-      <h3 className="exp-card__title">{experiment.title}</h3>
+      <h3 className="exp-card__title">
+        <Link
+          to={path}
+          onClick={(event) => {
+            // The link navigates by itself; keep the card from doing it again.
+            event.stopPropagation()
+            trackOpen()
+          }}
+        >
+          {experiment.title}
+        </Link>
+      </h3>
       <p className="exp-card__desc">{experiment.description}</p>
       {links.length > 0 && (
         <div className="link-row">
@@ -57,10 +91,11 @@ export function Experiments() {
         note="Small research studies from my lab time. Some are still running."
       />
       <div className="card-grid">
-        {config.experiments.map((experiment) => (
+        {highlightedFirst(config.experiments).map((experiment, index) => (
           <ExperimentCard
             key={`${experiment.id}-${experiment.title}`}
             experiment={experiment}
+            index={index}
           />
         ))}
       </div>

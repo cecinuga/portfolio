@@ -16,6 +16,14 @@ export function findExperimentBySlug(slug: string): ExperimentEntry | undefined 
   )
 }
 
+/** Highlighted experiments first; otherwise the configured order is kept. */
+export function highlightedFirst(experiments: ExperimentEntry[]): ExperimentEntry[] {
+  return [
+    ...experiments.filter((experiment) => experiment.highlighted),
+    ...experiments.filter((experiment) => !experiment.highlighted),
+  ]
+}
+
 /**
  * Picks the link to source the README from: the "github" entry when present,
  * otherwise the first github.com link, otherwise null.

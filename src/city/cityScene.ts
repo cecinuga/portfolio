@@ -260,7 +260,7 @@ export function createCityScene(canvas: HTMLCanvasElement, options: CityOptions)
     options.signs.forEach((label, index) => {
       const slot = (index * 5) % count
       const left = -HALF + 1 + (slot / count) * (GRID - 2)
-      const back = -HALF + 3 + (slot % 3) * 6
+      const back = -HALF + 3 + ((slot + 2) % 3) * 6
       let spot: { x: number; z: number; height: number } | null = null
       for (let n = 0; n < TOWERS; n += 1) {
         const [x, z, height] = tower.subarray(n * 4, n * 4 + 3)

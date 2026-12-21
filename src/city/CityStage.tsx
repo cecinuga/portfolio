@@ -7,7 +7,7 @@ export const CITY_POSES: Record<string, CameraPose> = {
   experiments: { azimuth: -0.5, elevation: 1.02, distance: 34, target: [0.1, 0, 0.5], shift: 0.24, lift: 0, heat: 1 },
   experiment: { azimuth: -0.2, elevation: 1.3, distance: 26, target: [0.1, 0.1, 0.5], shift: 0.24, lift: 0, heat: 1 },
   projects: { azimuth: 0.5, elevation: 0.2, distance: 42, target: [0.2, -0.1, 3.4], shift: 0.2, lift: 0.14, heat: 0 },
-  experience: { azimuth: -0.95, elevation: 0.14, distance: 34, target: [0.1, -0.1, 3.6], shift: 0.2, lift: 0.12, heat: 0 },
+  experience: { azimuth: -0.3, elevation: 0.13, distance: 32, target: [0.12, 0.05, 3.2], shift: 0.2, lift: 0.12, heat: 0 },
   blog: { azimuth: 0.1, elevation: 0.1, distance: 48, target: [0.05, 0, 4.4], shift: 0.18, lift: 0.16, heat: 0 },
 }
 

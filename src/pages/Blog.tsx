@@ -8,7 +8,7 @@ export function Blog() {
     <main className="page">
       <PageHeader kicker="Notes" title="Blog" />
       {config.blog.length === 0 ? (
-        <div className="card empty-card">
+        <div className="card cut empty-card">
           <h2>Nothing here yet</h2>
           <p>
             The first posts are on the way. In the meantime, the{' '}

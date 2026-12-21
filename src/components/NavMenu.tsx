@@ -5,10 +5,10 @@ interface NavMenuProps {
   pages: PageLink[]
 }
 
-/** Pill navigation to the site pages. */
+/** Navigation bar to the site pages. */
 export function NavMenu({ pages }: NavMenuProps) {
   return (
-    <nav className="nav-menu" aria-label="Main navigation">
+    <nav className="nav-menu cut" aria-label="Main navigation">
       {pages.map((page) => (
         <NavLink
           key={page.path}

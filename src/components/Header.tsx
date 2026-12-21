@@ -26,7 +26,7 @@ export function Header() {
             download
             onClick={() => trackEvent('resume_download', { file: config.resume.download })}
           >
-            <DownloadIcon size={15} />
+            <DownloadIcon size={16} />
             Resume
           </a>
           <ThemeToggle />

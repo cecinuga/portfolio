@@ -5,10 +5,10 @@ interface PanelProps {
   children: ReactNode
 }
 
-/** Rounded surface container with a small pill label. */
+/** Surface container with a small label in its top-left corner. */
 export function Panel({ label, children }: PanelProps) {
   return (
-    <section className="panel">
+    <section className="panel cut">
       <span className="panel__label">{label}</span>
       <div className="panel__body">{children}</div>
     </section>

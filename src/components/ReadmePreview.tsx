@@ -37,7 +37,7 @@ export function ReadmePreview({ readme }: ReadmePreviewProps) {
         rel="noreferrer"
         onClick={() => trackEvent('project_link_click', { repo: readme.repo })}
       >
-        Continue reading on GitHub <ArrowUpRightIcon size={13} />
+        Continue reading on GitHub <ArrowUpRightIcon size={14} />
       </a>
     </div>
   )

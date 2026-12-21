@@ -43,8 +43,8 @@ export function Experiment() {
   if (!experiment) {
     return (
       <main className="page detail">
-        <Link to="/experiments" className="back-button">
-          <ArrowLeftIcon size={14} />
+        <Link to="/experiments" className="back-button cut">
+          <ArrowLeftIcon size={15} />
           All experiments
         </Link>
         <h1 className="detail__title">Experiment not found</h1>
@@ -62,20 +62,20 @@ export function Experiment() {
     <main className="page detail">
       <Link
         to="/experiments"
-        className="back-button"
+        className="back-button cut"
         onClick={() => trackEvent('experiment_back_click', { id: experiment.id })}
       >
-        <ArrowLeftIcon size={14} />
+        <ArrowLeftIcon size={15} />
         All experiments
       </Link>
-      <div className="exp-card__meta" style={{ marginBottom: 16 }}>
+      <div className="exp-card__meta" style={{ marginBottom: 14 }}>
         <StatusTag label={experiment.status} />
         <span className="exp-card__id">{experiment.id}</span>
       </div>
       <h1 className="detail__title">{experiment.title}</h1>
       <p className="detail__note">{experiment.description}</p>
       {linkEntries.length > 0 && (
-        <div className="link-row" style={{ marginBottom: 36 }}>
+        <div className="link-row" style={{ marginBottom: 40 }}>
           {linkEntries.map(([label, href]) => (
             <a
               key={label}
@@ -87,7 +87,7 @@ export function Experiment() {
                 trackEvent('experiment_link_click', { id: experiment.id, label })
               }
             >
-              {formatLinkLabel(label)} <ArrowUpRightIcon size={13} />
+              {formatLinkLabel(label)} <ArrowUpRightIcon size={14} />
             </a>
           ))}
         </div>
@@ -107,7 +107,7 @@ export function Experiment() {
             />
           </Panel>
         ) : (
-          <div className="card" style={{ color: 'var(--muted)' }}>
+          <div className="card cut" style={{ color: 'var(--muted)' }}>
             README not found — open the links above to browse the code on
             GitHub.
           </div>

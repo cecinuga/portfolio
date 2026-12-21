@@ -21,7 +21,7 @@ export function Projects() {
       {readmes && (
         <div className="card-grid card-grid--wide">
           {readmes.map((readme) => (
-            <article key={readme.repo} className="card project-card">
+            <article key={readme.repo} className="card cut project-card">
               <div className="project-card__head">
                 <h3>{readme.title ?? readme.repo.split('/')[1] ?? readme.repo}</h3>
                 <span className="project-card__repo">{readme.repo}</span>

@@ -13,12 +13,12 @@ interface SocialIconProps {
   social: SocialLink
 }
 
-/** A single social link as a round icon button. */
+/** A single social link as an icon button. */
 export function SocialIcon({ social }: SocialIconProps) {
   const Icon = ICON_BY_NAME[social.name]
   return (
     <a
-      className="icon-button"
+      className="icon-button cut"
       href={social.url}
       target="_blank"
       rel="noreferrer"
@@ -26,7 +26,7 @@ export function SocialIcon({ social }: SocialIconProps) {
       aria-label={social.name}
       onClick={() => trackEvent('social_click', { platform: social.name })}
     >
-      {Icon ? <Icon size={17} /> : social.name.charAt(0)}
+      {Icon ? <Icon size={18} /> : social.name.charAt(0)}
     </a>
   )
 }

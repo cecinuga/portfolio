@@ -7,7 +7,11 @@
       { "label": "Role", "value": "Software Engineer at TD Group" },
       { "label": "Based in", "value": "Pisa, Italia" },
       { "label": "Exploring", "value": "neural networks, AI agents, 3D & AR" }
-    ]
+    ],
+    "machine": {
+      "caption": "A small neural network is learning to tell two groups of points apart, live in your browser.",
+      "action": "Train it again"
+    }
   },
   "resume": {
     "path": "/Resume.txt",

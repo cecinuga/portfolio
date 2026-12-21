@@ -34,6 +34,14 @@ export interface FactEntry {
   value: string
 }
 
+/** Words around the 3D computer on the home page. */
+export interface MachineCopy {
+  /** Says in plain words what its screen is doing. */
+  caption: string
+  /** Label of the button that does the same as its red key. */
+  action: string
+}
+
 export interface QualitySection {
   title: string
   intro: string
@@ -48,6 +56,7 @@ export interface SiteConfig {
     tagline: string
     kicker: string
     rightNow: FactEntry[]
+    machine: MachineCopy
   }
   resume: {
     /** Plaintext resume parsed at runtime by Work Experience. */

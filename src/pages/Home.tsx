@@ -1,8 +1,12 @@
 import { useEffect } from 'react'
+import { Machine } from '../components/machine/Machine'
+import { Ribbon } from '../components/Ribbon'
 import { config } from '../config'
 import { trackEvent } from '../utils/analytics'
 
-/** Home: hero introduction, skills, current status and the quality manifesto. */
+const trackRetrain = () => trackEvent('machine_retrain')
+
+/** Home: hero introduction, skills, the machine, the quality manifesto and current status. */
 export function Home() {
   const { site, about } = config
 
@@ -14,9 +18,6 @@ export function Home() {
   return (
     <main className="page">
       <section className="hero">
-        <span className="hero__shape hero__shape--1" aria-hidden="true" />
-        <span className="hero__shape hero__shape--2" aria-hidden="true" />
-        <span className="hero__shape hero__shape--3" aria-hidden="true" />
         <div className="hero__inner">
           <div className="hero__intro">
             <div className="hero__kicker">{site.kicker}</div>
@@ -31,7 +32,7 @@ export function Home() {
                 {paragraph}
               </p>
             ))}
-            <div className="tag-row" style={{ marginTop: 18 }}>
+            <div className="tag-row">
               {about.skills.map((skill) => (
                 <span key={skill} className="tag tag--accent">
                   {skill}
@@ -39,11 +40,19 @@ export function Home() {
               ))}
             </div>
           </div>
+          <div className="hero__machine">
+            <Ribbon variant="frame" />
+            <Machine
+              caption={site.machine.caption}
+              action={site.machine.action}
+              onRetrain={trackRetrain}
+            />
+          </div>
           <div className="quality-card hero__aside">
             <h2>{about.quality.title}</h2>
             <p className="quality-card__intro">{about.quality.intro}</p>
             <p className="quality-card__label">{about.quality.listLabel}</p>
-            <div className="tag-row" style={{ marginBottom: 24 }}>
+            <div className="tag-row">
               {about.quality.values.map((value) => (
                 <span key={value} className="tag tag--sage">
                   {value}
@@ -56,7 +65,7 @@ export function Home() {
               </p>
             ))}
           </div>
-          <div className="card fact-card hero__full">
+          <div className="fact-card hero__full">
             <div className="fact-card__label">
               <span className="fact-card__dot" aria-hidden="true" />
               Right now
@@ -64,7 +73,7 @@ export function Home() {
             <div className="fact-card__rows">
               {site.rightNow.map((fact) => (
                 <div key={fact.label}>
-                  <span>{fact.label} · </span>
+                  <span>{fact.label}</span>
                   <strong>{fact.value}</strong>
                 </div>
               ))}

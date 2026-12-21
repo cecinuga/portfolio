@@ -53,6 +53,7 @@ export function Experiments() {
       <PageHeader
         kicker="The lab"
         title="Experiments"
+        print="kites"
         note="Small research studies from my lab time. Some are still running."
       />
       <div className="card-grid">

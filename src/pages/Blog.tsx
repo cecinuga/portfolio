@@ -6,7 +6,7 @@ import { Timeline, TimelineItem } from '../components/Timeline'
 export function Blog() {
   return (
     <main className="page">
-      <PageHeader kicker="Notes" title="Blog" />
+      <PageHeader kicker="Notes" title="Blog" print="shower" />
       {config.blog.length === 0 ? (
         <div className="card empty-card">
           <h2>Nothing here yet</h2>
@@ -24,11 +24,9 @@ export function Blog() {
               subtitle={post.id}
               period={post.date}
             >
-              <p style={{ color: 'var(--muted)', marginTop: 8 }}>
-                {post.excerpt}
-              </p>
+              <p className="post-excerpt">{post.excerpt}</p>
               {post.link && (
-                <p style={{ marginTop: 8 }}>
+                <p className="post-link">
                   <a href={post.link} target="_blank" rel="noreferrer">
                     Read the full post
                   </a>

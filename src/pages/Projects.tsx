@@ -11,6 +11,7 @@ export function Projects() {
       <PageHeader
         kicker="Open source"
         title="My Projects"
+        print="ships"
         note="My GitHub repositories, fetched live. Each card shows the first lines of its README — follow the link to read the rest."
       />
       <StateLine

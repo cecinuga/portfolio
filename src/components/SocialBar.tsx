@@ -5,7 +5,7 @@ interface SocialBarProps {
   socials: SocialLink[]
 }
 
-/** Row of round social icon buttons. */
+/** Row of social icon buttons. */
 export function SocialBar({ socials }: SocialBarProps) {
   return (
     <>

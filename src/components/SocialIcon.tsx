@@ -13,7 +13,7 @@ interface SocialIconProps {
   social: SocialLink
 }
 
-/** A single social link as a round icon button. */
+/** A single social link as an icon button. */
 export function SocialIcon({ social }: SocialIconProps) {
   const Icon = ICON_BY_NAME[social.name]
   return (

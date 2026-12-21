@@ -4,7 +4,7 @@ interface StateLineProps {
   loadingText?: string
 }
 
-/** Pill-style loading/error indicator for async content. */
+/** Loading/error line for async content. */
 export function StateLine({
   loading,
   error,

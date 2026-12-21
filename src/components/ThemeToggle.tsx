@@ -2,7 +2,7 @@ import { useTheme } from '../theme/ThemeContext'
 import { trackEvent } from '../utils/analytics'
 import { MoonIcon, SunIcon } from './Icons'
 
-/** Switch between the warm light and warm dark themes. */
+/** Switch between the day (light) and night (dark) prints. */
 export function ThemeToggle() {
   const { theme, toggleTheme } = useTheme()
   return (

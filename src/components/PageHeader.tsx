@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { Print } from './Print'
+import type { SceneName } from './print/scenes'
 
 interface PageHeaderProps {
   kicker: string
@@ -6,22 +8,15 @@ interface PageHeaderProps {
   note?: string
   /** Optional action (e.g. a button) rendered next to the title. */
   action?: ReactNode
-  /** 'feature' promotes the note to a prominent, highly readable lead line. */
-  variant?: 'default' | 'feature'
+  /** Scene printed behind the heading. */
+  print?: SceneName
 }
 
-/** Standard page heading block with kicker line and optional note. */
-export function PageHeader({
-  kicker,
-  title,
-  note,
-  action,
-  variant = 'default',
-}: PageHeaderProps) {
-  const rootClass =
-    variant === 'feature' ? 'page-header page-header--feature' : 'page-header'
+/** Standard page heading block: kicker, title and optional note, set in the sky of a print. */
+export function PageHeader({ kicker, title, note, action, print }: PageHeaderProps) {
   return (
-    <div className={rootClass}>
+    <div className="page-header">
+      {print && <Print name={print} />}
       <div className="page-header__kicker">{kicker}</div>
       <div className="page-header__row">
         <h1 className="page-header__title">{title}</h1>

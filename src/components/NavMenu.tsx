@@ -1,14 +1,29 @@
-import { NavLink } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { NavLink, useLocation } from 'react-router-dom'
 import type { PageLink } from '../config'
 
 interface NavMenuProps {
   pages: PageLink[]
 }
 
-/** Pill navigation to the site pages. */
+/** Navigation to the site pages. On phones the row scrolls sideways. */
 export function NavMenu({ pages }: NavMenuProps) {
+  const nav = useRef<HTMLElement>(null)
+  const { pathname } = useLocation()
+
+  // Centre the current page in the row. Scrolls the row only, never the page.
+  useEffect(() => {
+    const row = nav.current
+    const link = row?.querySelector('.nav-menu__link--active')
+    if (!row || !link) return
+    const rowBox = row.getBoundingClientRect()
+    const linkBox = link.getBoundingClientRect()
+    row.scrollLeft +=
+      linkBox.left + linkBox.width / 2 - (rowBox.left + rowBox.width / 2)
+  }, [pathname])
+
   return (
-    <nav className="nav-menu" aria-label="Main navigation">
+    <nav ref={nav} className="nav-menu" aria-label="Main navigation">
       {pages.map((page) => (
         <NavLink
           key={page.path}

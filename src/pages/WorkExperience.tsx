@@ -8,7 +8,7 @@ import { findSection, type ResumeEntry } from '../utils/resumeParser'
 
 function EntryBullets({ bullets }: { bullets: string[] }) {
   return (
-    <ul className="entry-bullets" style={{ marginTop: 12 }}>
+    <ul className="entry-bullets">
       {bullets.map((bullet) => (
         <li key={bullet}>{bullet}</li>
       ))}
@@ -52,6 +52,7 @@ export function WorkExperience() {
       <PageHeader
         kicker="Career"
         title="Work Experience"
+        print="tokaido"
         note="Where I've worked and what I did there — straight from my resume."
       />
       <StateLine loading={loading} error={error} loadingText="Parsing resume…" />

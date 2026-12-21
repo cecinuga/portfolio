@@ -4,7 +4,7 @@ interface TimelineProps {
   children: ReactNode
 }
 
-/** Vertical timeline container; children should be TimelineItem. */
+/** The road that joins the entries; children should be TimelineItem. */
 export function Timeline({ children }: TimelineProps) {
   return <div className="timeline">{children}</div>
 }
@@ -16,7 +16,7 @@ interface TimelineItemProps {
   children?: ReactNode
 }
 
-/** One entry on the vertical timeline. */
+/** One station on the road: the head stays in view on wide screens while the body scrolls past. */
 export function TimelineItem({
   title,
   subtitle,
@@ -26,14 +26,16 @@ export function TimelineItem({
   return (
     <article className="timeline-item">
       <span className="timeline-item__node" aria-hidden="true" />
-      {period && (
-        <div className="timeline-item__meta">
-          <span className="timeline-item__period">{period}</span>
-        </div>
-      )}
-      <h2 className="timeline-item__title">{title}</h2>
-      {subtitle && <span className="timeline-item__subtitle">{subtitle}</span>}
-      {children}
+      <div className="timeline-item__head">
+        {period && (
+          <div className="timeline-item__meta">
+            <span className="timeline-item__period">{period}</span>
+          </div>
+        )}
+        <h2 className="timeline-item__title">{title}</h2>
+        {subtitle && <span className="timeline-item__subtitle">{subtitle}</span>}
+      </div>
+      {children && <div className="timeline-item__body">{children}</div>}
     </article>
   )
 }

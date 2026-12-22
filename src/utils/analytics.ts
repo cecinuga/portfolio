@@ -7,15 +7,11 @@
  * fine: these are public web app identifiers (they identify the project,
  * they do not authorize anything). `measurementId` is what links this app
  * to its GA4 property; without it `getAnalytics` silently collects nothing.
+ *
+ * The SDK is a chunk of its own that downloads once the page has settled, and
+ * never in a build without the env vars. Events logged before that wait for it.
  */
-import { initializeApp } from 'firebase/app'
-import {
-  getAnalytics,
-  isSupported,
-  logEvent as firebaseLogEvent,
-  setCurrentScreen,
-  type Analytics,
-} from 'firebase/analytics'
+import type { Analytics } from 'firebase/analytics'
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -30,24 +26,42 @@ const firebaseConfig = {
 /** A build without the env vars (fresh clone, no `.env`) simply runs untracked. */
 const configured = Boolean(firebaseConfig.apiKey && firebaseConfig.measurementId)
 
-const app = configured ? initializeApp(firebaseConfig) : null
+type FirebaseAnalytics = typeof import('firebase/analytics')
+type Tracker = { sdk: FirebaseAnalytics; analytics: Analytics }
+
+/** Resolves when the page has loaded and the browser has nothing better to do. */
+const pageSettled = () =>
+  new Promise<void>((resolve) => {
+    const whenIdle = () =>
+      'requestIdleCallback' in window
+        ? requestIdleCallback(() => resolve(), { timeout: 3000 })
+        : setTimeout(resolve, 800)
+    if (document.readyState === 'complete') whenIdle()
+    else window.addEventListener('load', whenIdle, { once: true })
+  })
 
 /**
  * Analytics needs browser APIs (cookies, IndexedDB) that aren't always
  * available (privacy modes, older browsers, SSR). Resolves to `null` when
  * unsupported so callers can no-op instead of throwing.
  */
-const analyticsReady: Promise<Analytics | null> = !app
-  ? Promise.resolve(null)
-  : isSupported()
-      .then((supported) => (supported ? getAnalytics(app) : null))
-      .catch(() => null)
+async function startTracker(): Promise<Tracker | null> {
+  await pageSettled()
+  const [{ initializeApp }, sdk] = await Promise.all([
+    import('firebase/app'),
+    import('firebase/analytics'),
+  ])
+  if (!(await sdk.isSupported())) return null
+  return { sdk, analytics: sdk.getAnalytics(initializeApp(firebaseConfig)) }
+}
+
+const tracker: Promise<Tracker | null> = configured
+  ? startTracker().catch(() => null)
+  : Promise.resolve(null)
 
 /** Logs a GA4 event. Fire-and-forget; safe to call before analytics resolves. */
 export function trackEvent(name: string, params?: Record<string, unknown>): void {
-  analyticsReady.then((analytics) => {
-    if (analytics) firebaseLogEvent(analytics, name, params)
-  })
+  tracker.then((ready) => ready?.sdk.logEvent(ready.analytics, name, params))
 }
 
 /**
@@ -56,13 +70,15 @@ export function trackEvent(name: string, params?: Record<string, unknown>): void
  * every route change (see `usePageTracking`).
  */
 export function trackPageView(path: string, title?: string): void {
-  analyticsReady.then((analytics) => {
-    if (!analytics) return
-    setCurrentScreen(analytics, path)
-    firebaseLogEvent(analytics, 'page_view', {
-      page_path: path,
-      page_title: title ?? document.title,
-      page_location: window.location.href,
-    })
+  // Read now: by the time the SDK is there, the visitor may be elsewhere.
+  const view = {
+    page_path: path,
+    page_title: title ?? document.title,
+    page_location: window.location.href,
+  }
+  tracker.then((ready) => {
+    if (!ready) return
+    ready.sdk.setCurrentScreen(ready.analytics, path)
+    ready.sdk.logEvent(ready.analytics, 'page_view', view)
   })
 }

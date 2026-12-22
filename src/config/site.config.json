@@ -7,6 +7,34 @@
       { "label": "Role", "value": "Software Engineer at TD Group" },
       { "label": "Based in", "value": "Pisa, Italia" },
       { "label": "Exploring", "value": "neural networks, AI agents, 3D & AR" }
+    ],
+    "machine": {
+      "caption": "A small neural network is learning to tell two groups of points apart, live in your browser.",
+      "action": "Train it again"
+    }
+  },
+  "designs": {
+    "title": "Design system",
+    "default": "cyberpunk",
+    "options": [
+      {
+        "id": "cyberpunk",
+        "name": "CyberPunk",
+        "note": "A city built on a loss surface",
+        "theme": "dark"
+      },
+      {
+        "id": "ukiyo-e",
+        "name": "Ukiyo-e",
+        "note": "Woodblock prints with real depth",
+        "theme": "light"
+      },
+      {
+        "id": "retro",
+        "name": "Retro",
+        "note": "An office machine that learns",
+        "theme": "light"
+      }
     ]
   },
   "resume": {
@@ -82,6 +110,7 @@
       "title": "Full Factorial Experiment",
       "status": "ARCHIVED",
       "description": "The training scaling law of recurrent networks",
+      "highlighted": true,
       "link": {
         "github": "https://github.com/cecinuga/thorcino/tree/main/examples/recurrent/scaling_law"
       }
@@ -118,6 +147,7 @@
       "title": "Eigshow — interactive web app",
       "status": "ARCHIVED",
       "description": "Interactive eigshow web app to visualize eigenstuffs",
+      "highlighted": true,
       "link": {
         "github": "https://github.com/cecinuga/eigshow/",
         "web-app": "https://eigshow.web.app/"

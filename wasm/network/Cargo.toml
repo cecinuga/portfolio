@@ -1,0 +1,16 @@
+[package]
+name = "network"
+version = "1.0.0"
+edition = "2024"
+publish = false
+description = "The neural network that trains on the screen of the Retro machine"
+
+[lib]
+crate-type = ["cdylib"]
+
+[profile.release]
+opt-level = 2
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

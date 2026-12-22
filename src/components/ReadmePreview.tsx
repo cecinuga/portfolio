@@ -1,10 +1,11 @@
 import type { RepoReadme } from '../utils/github'
+import type { Rendered } from '../utils/withHtml'
 import { trackEvent } from '../utils/analytics'
 import { ArrowUpRightIcon } from './Icons'
 import { MarkdownView } from './MarkdownView'
 
 interface ReadmePreviewProps {
-  readme: RepoReadme
+  readme: Rendered<RepoReadme>
 }
 
 /**
@@ -21,11 +22,7 @@ export function ReadmePreview({ readme }: ReadmePreviewProps) {
             readme.truncated ? ' readme-preview__rendered--clipped' : ''
           }`}
         >
-          <MarkdownView
-            markdown={readme.markdown}
-            assetBase={readme.assetBase}
-            linkBase={readme.linkBase}
-          />
+          <MarkdownView html={readme.html} />
         </div>
       ) : (
         <p>README not found — open the repository to browse the code.</p>
@@ -37,7 +34,7 @@ export function ReadmePreview({ readme }: ReadmePreviewProps) {
         rel="noreferrer"
         onClick={() => trackEvent('project_link_click', { repo: readme.repo })}
       >
-        Continue reading on GitHub <ArrowUpRightIcon size={13} />
+        Continue reading on GitHub <ArrowUpRightIcon />
       </a>
     </div>
   )

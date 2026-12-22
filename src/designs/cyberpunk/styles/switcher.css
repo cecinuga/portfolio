@@ -73,3 +73,8 @@
 .design-switcher__option[aria-current]:focus-visible {
   outline-color: var(--on-signal);
 }
+
+/* After a switch the city comes in with the rest of the page, not after it. */
+[data-switched] .stage__canvas {
+  transition-duration: 0.18s;
+}

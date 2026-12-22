@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { config } from '../../../config'
+import { useGpu } from '../../../gl/useGpu'
 import { pageView } from '../../../utils/pageView'
-import type { CameraPose, CityScene, Telemetry } from './cityScene'
+import { createCityScene, type CameraPose, type CityScene, type Telemetry } from './cityScene'
 
 /** One vantage point per page; moving between pages flies the camera. */
 export const CITY_POSES: Record<string, CameraPose> = {
@@ -39,57 +40,46 @@ export function CityStage() {
     return () => query.removeEventListener('change', onChange)
   }, [])
 
+  const gpu = useGpu(canvasRef)
   useEffect(() => {
-    const stage = stageRef.current
-    const canvas = canvasRef.current
-    if (!stage || !canvas) return
-    let cancelled = false
-    let observer: IntersectionObserver | null = null
-
-    // three.js is its own chunk: the page is readable before it arrives, and
-    // stays fine (plain sky) when WebGL is not available.
-    import('./cityScene')
-      .then(({ createCityScene }) => {
-        if (cancelled) return
-        const scene = createCityScene(canvas, {
-          signs: SIGNS,
-          reducedMotion,
-          onTelemetry: setTelemetry,
-        })
-        sceneRef.current = scene
-        observer = new IntersectionObserver(([entry]) => scene.setRunning(entry.isIntersecting))
-        observer.observe(stage)
-        setReady(true)
+    if (!gpu) return
+    let scene: CityScene
+    try {
+      scene = createCityScene(canvasRef.current!, {
+        signs: SIGNS,
+        reducedMotion,
+        onReady: () => setReady(true),
+        onTelemetry: setTelemetry,
       })
-      .catch(() => {})
-
+    } catch {
+      return // No WebGL: the plain sky stays.
+    }
+    sceneRef.current = scene
+    const observer = new IntersectionObserver(([entry]) => scene.setRunning(entry.isIntersecting))
+    observer.observe(stageRef.current!)
     return () => {
-      cancelled = true
-      observer?.disconnect()
-      sceneRef.current?.dispose()
+      observer.disconnect()
+      scene.dispose()
       sceneRef.current = null
       setReady(false)
     }
-  }, [reducedMotion])
+  }, [reducedMotion, gpu])
 
-  const settled = useRef(false)
+  // The first pose is taken at once, the next ones by flying there.
+  const posed = useRef<CityScene | null>(null)
   useEffect(() => {
-    if (!ready) {
-      settled.current = false
-      return
-    }
     const apply = (immediate: boolean) => {
       // Own keys only: `view` comes from the address, and /constructor is one too.
       const pose = Object.hasOwn(CITY_POSES, view) ? CITY_POSES[view] : CITY_POSES.home
       const narrow = window.innerWidth < NARROW
       sceneRef.current?.setPose(narrow ? { ...pose, shift: 0, lift: 0 } : pose, immediate)
     }
-    apply(!settled.current)
-    settled.current = true
+    apply(posed.current !== sceneRef.current)
+    posed.current = sceneRef.current
     const onResize = () => apply(true)
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
-  }, [view, ready])
+  }, [view, reducedMotion, gpu])
 
   // Hovering a skill on the page lights its sign.
   useEffect(() => {

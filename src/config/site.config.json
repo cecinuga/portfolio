@@ -110,7 +110,6 @@
       "title": "Full Factorial Experiment",
       "status": "ARCHIVED",
       "description": "The training scaling law of recurrent networks",
-      "highlighted": true,
       "link": {
         "github": "https://github.com/cecinuga/thorcino/tree/main/examples/recurrent/scaling_law"
       }
@@ -147,20 +146,29 @@
       "title": "Eigshow — interactive web app",
       "status": "ARCHIVED",
       "description": "Interactive eigshow web app to visualize eigenstuffs",
-      "highlighted": true,
       "link": {
         "github": "https://github.com/cecinuga/eigshow/",
         "web-app": "https://eigshow.web.app/"
       }
-    }
-    ,
+    },
     {
       "id": "EXP-004",
-      "title": "Style Transfer World Model v0.1",
+      "title": "Semantic Style Transfer v1.2",
       "status": "ARCHIVED",
-      "description": "style Transfer with JEPA like model",
+      "description": "Semantic Style Transfer",
+      "highlighted": true,
       "link": {
-        "github": "https://github.com/cecinuga/ml-experiments/tree/main/style-transfer-world-model.v0.1"
+        "github": "https://github.com/cecinuga/stf"
+      }
+    },
+    {
+      "id": "EXP-005",
+      "title": "Style Transfer Closed Form Model v0.1",
+      "status": "ARCHIVED",
+      "description": "Style Transfer in Closed Form",
+      "highlighted": true,
+      "link": {
+        "github": "https://github.com/cecinuga/stcf/tree/main/style-transfer-world-model.v0.1"
       }
     }
   ],

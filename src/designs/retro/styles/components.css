@@ -859,7 +859,6 @@
 /* ---------- experiment detail ---------- */
 
 .detail {
-  max-width: 940px;
   padding-top: clamp(32px, 4vw, 52px);
 }
 

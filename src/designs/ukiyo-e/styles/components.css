@@ -1288,11 +1288,12 @@
   margin-bottom: 36px;
 }
 
-/* sheets start at the gutter instead of padding their content by it */
+/* sheets start at the gutter instead of padding their content by it, and are as
+   wide as the header */
 .detail > .panel,
 .detail > .card {
   margin-inline: var(--gutter);
-  max-width: 860px;
+  max-width: none;
 }
 
 .detail > .card {

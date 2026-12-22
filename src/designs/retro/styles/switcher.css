@@ -84,3 +84,26 @@
 .design-switcher__option[aria-current] .icon {
   color: var(--mustard);
 }
+
+/* On tablets the keys move closer, so that they still sit next to the name. */
+@media (min-width: 621px) and (max-width: 800px) {
+  .header__top {
+    gap: 12px;
+  }
+
+  .header__right {
+    gap: 8px;
+  }
+
+  .header__right .key--red {
+    margin: 0;
+  }
+
+  .design-switcher__button {
+    padding-right: 7px;
+  }
+
+  .design-switcher__button .icon {
+    display: none;
+  }
+}

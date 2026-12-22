@@ -1,5 +1,6 @@
 import type { DesignId } from '../config'
 import { once } from '../utils/once'
+import { pageView } from '../utils/pageView'
 import type { DesignKit, Font } from './types'
 import cyberpunkCss from './cyberpunk/styles/index.css?url'
 import ukiyoeCss from './ukiyo-e/styles/index.css?url'
@@ -63,8 +64,15 @@ const settled = (face: FontFace) =>
     new Promise((resolve) => setTimeout(resolve, FONT_PATIENCE)),
   ])
 
+/** Fetches the scenery of the current page. It is decoration: a design without it still shows. */
+export async function loadScenery(kit: DesignKit): Promise<void> {
+  await kit.prepare?.(pageView(window.location.pathname)).catch(() => {})
+}
+
 async function load(id: DesignId): Promise<LoadedDesign> {
   const [{ kit }] = await Promise.all([SOURCES[id].module(), loadStylesheet(id)])
+  // Nothing waits for it here, but this way it travels together with the fonts.
+  void loadScenery(kit)
   const faces = kit.fonts.map(openFont)
   await Promise.all(faces.filter((_, i) => kit.fonts[i].eager).map(settled))
   return { id, kit, faces }

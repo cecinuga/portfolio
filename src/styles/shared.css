@@ -86,7 +86,7 @@
   display: block;
 }
 
-@media (max-width: 800px) {
+@media (max-width: 840px) {
   .design-switcher__button .design-switcher__name {
     display: none;
   }
@@ -106,5 +106,20 @@
     position: absolute;
     top: 1px;
     right: 0;
+  }
+}
+
+/* On the narrowest ones the picture is enough, and a long name takes two lines. */
+@media (max-width: 380px) {
+  .design-switcher .design-switcher__button {
+    padding-inline: 8px;
+  }
+
+  .design-switcher__button .icon {
+    display: none;
+  }
+
+  .header__brand {
+    max-width: calc(100% - 60px);
   }
 }

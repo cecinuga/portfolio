@@ -86,9 +86,21 @@
   }
 }
 
-/* The tightest width at which the band still holds everything on one line. */
-@media (min-width: 1121px) and (max-width: 1180px) {
+/* The tightest widths at which the band still holds everything on one line. */
+@media (min-width: 1121px) and (max-width: 1205px) {
+  .header {
+    column-gap: 24px;
+  }
+
   .nav-menu__link {
     padding-inline: 9px;
+  }
+
+  .design-switcher__button {
+    padding-inline: 6px;
+  }
+
+  .design-switcher__button .icon {
+    display: none;
   }
 }

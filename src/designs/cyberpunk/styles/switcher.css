@@ -78,3 +78,14 @@
 [data-switched] .stage__canvas {
   transition-duration: 0.18s;
 }
+
+/* On small tablets the picture is enough, so that the row still fits. */
+@media (min-width: 621px) and (max-width: 760px) {
+  .design-switcher__button {
+    padding-right: 9px;
+  }
+
+  .design-switcher__button .icon {
+    display: none;
+  }
+}

@@ -1,7 +1,7 @@
 //! What JavaScript sees: one network, the points it learns from and the picture
 //! of what it thinks, all in fixed places of the module's memory. No bindings
-//! generator, no allocator and no standard library, so the module stays under
-//! the 4 KB that every browser compiles at once.
+//! generator, no allocator and no standard library, so the module weighs a few
+//! kilobytes and never asks for more memory than it starts with.
 
 #![cfg_attr(target_arch = "wasm32", no_std)]
 

@@ -10,8 +10,7 @@ import {
 import { flushSync } from 'react-dom'
 import type { DesignId, Theme } from '../config'
 import { trackEvent } from '../utils/analytics'
-import { pageView } from '../utils/pageView'
-import { applyDesign, loadDesign, type LoadedDesign } from './loader'
+import { applyDesign, loadDesign, loadScenery, type LoadedDesign } from './loader'
 import { defaultTheme, savedTheme, saveDesign, saveTheme } from './preferences'
 import type { DesignKit } from './types'
 
@@ -38,8 +37,7 @@ export function applyFirstDesign(design: LoadedDesign) {
 /** Loads a design and the scenery of the current page, ready to be shown at once. */
 export async function readyDesign(id: DesignId): Promise<LoadedDesign> {
   const design = await loadDesign(id)
-  // Scenery is decoration: a design without it still shows.
-  await design.kit.prepare?.(pageView(window.location.pathname)).catch(() => {})
+  await loadScenery(design.kit)
   return design
 }
 

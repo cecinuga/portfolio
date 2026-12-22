@@ -1,17 +1,13 @@
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeftIcon, ArrowUpRightIcon } from '../components/Icons'
+import { ExperimentLinks, ExperimentMeta } from '../components/ExperimentDetails'
+import { ArrowLeftIcon } from '../components/Icons'
 import { MarkdownView } from '../components/MarkdownView'
 import { Panel } from '../components/Panel'
 import { StateLine } from '../components/StateLine'
-import { StatusTag } from '../components/StatusTag'
 import { useExperimentReadme } from '../hooks/useExperimentReadme'
 import { trackEvent } from '../utils/analytics'
-import {
-  experimentReadmeLink,
-  findExperimentBySlug,
-  formatLinkLabel,
-} from '../utils/experiments'
+import { experimentReadmeLink, findExperimentBySlug } from '../utils/experiments'
 
 /** Single-experiment page: renders the README behind the experiment's GitHub link. */
 export function Experiment() {
@@ -43,8 +39,8 @@ export function Experiment() {
   if (!experiment) {
     return (
       <main className="page detail">
-        <Link to="/experiments" className="back-button">
-          <ArrowLeftIcon size={14} />
+        <Link to="/experiments" className="back-button cut key">
+          <ArrowLeftIcon />
           All experiments
         </Link>
         <h1 className="detail__title">Experiment not found</h1>
@@ -56,42 +52,20 @@ export function Experiment() {
     )
   }
 
-  const linkEntries = experiment.link ? Object.entries(experiment.link) : []
-
   return (
     <main className="page detail">
       <Link
         to="/experiments"
-        className="back-button"
+        className="back-button cut key"
         onClick={() => trackEvent('experiment_back_click', { id: experiment.id })}
       >
-        <ArrowLeftIcon size={14} />
+        <ArrowLeftIcon />
         All experiments
       </Link>
-      <div className="exp-card__meta" style={{ marginBottom: 16 }}>
-        <StatusTag label={experiment.status} />
-        <span className="exp-card__id">{experiment.id}</span>
-      </div>
+      <ExperimentMeta experiment={experiment} />
       <h1 className="detail__title">{experiment.title}</h1>
       <p className="detail__note">{experiment.description}</p>
-      {linkEntries.length > 0 && (
-        <div className="link-row" style={{ marginBottom: 36 }}>
-          {linkEntries.map(([label, href]) => (
-            <a
-              key={label}
-              className="arrow-link"
-              href={href}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() =>
-                trackEvent('experiment_link_click', { id: experiment.id, label })
-              }
-            >
-              {formatLinkLabel(label)} <ArrowUpRightIcon size={13} />
-            </a>
-          ))}
-        </div>
-      )}
+      <ExperimentLinks experiment={experiment} />
       <StateLine
         loading={loading}
         error={error}
@@ -100,14 +74,10 @@ export function Experiment() {
       {readme && !loading && (
         readme.markdown ? (
           <Panel label={experiment.id}>
-            <MarkdownView
-              markdown={readme.markdown}
-              assetBase={readme.assetBase}
-              linkBase={readme.linkBase}
-            />
+            <MarkdownView html={readme.html} />
           </Panel>
         ) : (
-          <div className="card" style={{ color: 'var(--muted)' }}>
+          <div className="card cut detail__missing">
             README not found — open the links above to browse the code on
             GitHub.
           </div>

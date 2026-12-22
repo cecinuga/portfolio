@@ -1,9 +1,10 @@
-import { PageHeader } from '../components/PageHeader'
 import { ReadmePreview } from '../components/ReadmePreview'
 import { StateLine } from '../components/StateLine'
+import { useKit } from '../designs/AppearanceContext'
 import { useRepoReadmes } from '../hooks/useRepoReadmes'
 
 export function Projects() {
+  const { PageHeader } = useKit()
   const { data: readmes, loading, error } = useRepoReadmes()
 
   return (
@@ -21,7 +22,7 @@ export function Projects() {
       {readmes && (
         <div className="card-grid card-grid--wide">
           {readmes.map((readme) => (
-            <article key={readme.repo} className="card project-card">
+            <article key={readme.repo} className="card cut project-card">
               <div className="project-card__head">
                 <h3>{readme.title ?? readme.repo.split('/')[1] ?? readme.repo}</h3>
                 <span className="project-card__repo">{readme.repo}</span>

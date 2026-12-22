@@ -1,0 +1,13 @@
+/* ============================================================
+   What the three designs have in common. Everything else is in
+   src/designs/<id>/styles, and only one of those applies at a time.
+   ============================================================ */
+
+/* A design change swaps the look, not the page, so nothing makes an entrance. */
+[data-switched] :is(.page, .hero__title, .page-header__title) {
+  animation: none !important;
+}
+
+::view-transition-group(root) {
+  animation-duration: 0.18s;
+}

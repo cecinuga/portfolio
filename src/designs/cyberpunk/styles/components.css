@@ -1,0 +1,1292 @@
+/* ============================================================
+   Gradient City — components
+   ============================================================ */
+
+/* ---------- the city stage ---------- */
+
+.stage {
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(560px, 82vh, 760px);
+  overflow: hidden;
+  background: linear-gradient(var(--sky-top), var(--sky-low) 62%);
+  transition: height 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.stage:not(.stage--home) {
+  height: 400px;
+}
+
+.stage.stage--experiment {
+  height: 250px;
+}
+
+.stage__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.stage[data-ready='true'] .stage__canvas {
+  opacity: 1;
+}
+
+.stage__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, var(--bg), transparent 26%),
+    linear-gradient(90deg, var(--sky-scrim) 18%, transparent 64%);
+  pointer-events: none;
+}
+
+/* By day the sky is a flat printed field and ends on a hard edge. */
+[data-theme='light'] .stage__scrim {
+  background: linear-gradient(90deg, var(--sky-scrim) 33%, transparent 66%);
+}
+
+.stage-hud {
+  position: absolute;
+  z-index: 2;
+  right: max(clamp(18px, 4vw, 56px), calc(50% - 624px));
+  bottom: 40px;
+  display: flex;
+  align-items: stretch;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  outline: 1px solid var(--edge-strong);
+}
+
+.stage-hud__button {
+  padding: 0 16px;
+  min-height: 44px;
+  border: 0;
+  background: var(--on-signal);
+  color: var(--signal);
+  font: 600 14px var(--font-body);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.stage-hud__button:hover {
+  background: var(--signal);
+  color: var(--on-signal);
+}
+
+[data-theme='light'] .stage-hud__button:hover {
+  background: #ffffff;
+}
+
+.stage-hud__readout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 206px;
+  padding: 0 16px;
+  background: var(--surface);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.stage-hud__readout i {
+  width: 7px;
+  height: 7px;
+  background: var(--city-trace);
+}
+
+@media (max-width: 760px) {
+  .stage {
+    height: clamp(640px, 88vh, 760px);
+  }
+
+  .stage:not(.stage--home) {
+    height: 480px;
+  }
+
+  .stage.stage--experiment {
+    height: 330px;
+  }
+
+  /* Header, city, title are stacked here, so the shade sits at both ends. */
+  .stage__scrim,
+  [data-theme='light'] .stage__scrim {
+    background: linear-gradient(var(--sky-scrim) 14%, transparent 34%, transparent 46%, var(--sky-scrim) 68%);
+  }
+
+  .stage:not(.stage--home) .stage__scrim {
+    background: linear-gradient(var(--sky-scrim) 14%, transparent 44%, transparent 48%, var(--sky-scrim) 66%);
+  }
+
+  .stage-hud__readout {
+    min-width: 186px;
+    padding: 0 12px;
+  }
+}
+
+/* ---------- icons ---------- */
+
+.icon {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.25;
+  stroke-linecap: square;
+}
+
+.resume-button .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.back-button .icon {
+  width: 15px;
+  height: 15px;
+}
+
+:is(.arrow-link, .readme-preview__continue) .icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- header ---------- */
+
+.header {
+  padding-top: 24px;
+}
+
+.header__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.header__brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.header__brand:hover {
+  color: var(--text);
+}
+
+.header__mark {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  padding-bottom: 4px;
+  background: var(--signal);
+  color: var(--on-signal);
+  font: 900 30px/1 var(--font-display);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+}
+
+[data-theme='light'] .header__mark {
+  background: var(--on-signal);
+  color: var(--signal);
+}
+
+.header__name {
+  display: block;
+  font: 700 20px/1.15 var(--font-display);
+}
+
+.header__brand small {
+  display: block;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.header__right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.icon-button {
+  --cut: var(--cut-sm);
+  --line: var(--edge-strong);
+  width: 44px;
+  height: 44px;
+  border: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.icon-button:hover {
+  --face: var(--raised);
+  color: var(--text);
+}
+
+.resume-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 24px 0 18px;
+  background: var(--signal);
+  color: var(--on-signal);
+  font: 700 16px var(--font-display);
+  text-decoration: none;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+  transition: background 0.2s, color 0.2s;
+}
+
+.resume-button:hover {
+  background: var(--signal-hover);
+  color: var(--on-signal);
+}
+
+/* On the yellow day sky the loudest button is the darkest one. */
+[data-theme='light'] .resume-button {
+  background: var(--on-signal);
+  color: var(--signal);
+}
+
+[data-theme='light'] .resume-button:hover {
+  background: #1f4b55;
+}
+
+.resume-button:focus-visible {
+  outline-color: var(--on-signal);
+  outline-offset: -5px;
+}
+
+[data-theme='light'] .resume-button:focus-visible {
+  outline-color: var(--signal);
+}
+
+.nav-menu {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+  width: fit-content;
+  padding: 5px 20px 5px 5px;
+}
+
+.nav-menu__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 17px;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s;
+}
+
+.nav-menu__link:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.nav-menu__link--active,
+.nav-menu__link--active:hover {
+  background: var(--signal);
+  color: var(--on-signal);
+}
+
+.nav-menu__link:focus-visible {
+  outline-offset: -4px;
+}
+
+.nav-menu__link--active:focus-visible {
+  outline-color: var(--on-signal);
+}
+
+@media (max-width: 620px) {
+  .nav-menu {
+    width: 100%;
+  }
+
+  .nav-menu__link {
+    padding: 0 12px;
+  }
+}
+
+/* ---------- page heading ---------- */
+
+/* Kicker: a small sign plate. Ink on signal, or signal on ink over the day sky. */
+.page-header__kicker,
+.hero__kicker {
+  width: fit-content;
+  padding: 3px 12px;
+  background: var(--signal);
+  color: var(--on-signal);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+[data-theme='light'] :is(.page-header__kicker, .hero__kicker) {
+  background: var(--on-signal);
+  color: var(--signal);
+}
+
+.page-header {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 236px;
+  margin-bottom: var(--space-6);
+  padding-bottom: 28px;
+  max-width: 720px;
+}
+
+.page-header__title {
+  margin-top: 12px;
+  font-size: clamp(40px, 5.6vw, 72px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  animation: tear 0.32s steps(3) both;
+}
+
+.page-header__note {
+  margin-top: 14px;
+  max-width: 560px;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* ---------- hero (home) ---------- */
+
+.hero__stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(clamp(560px, 82vh, 760px) - 136px);
+  padding: 24px 0 56px;
+  max-width: 660px;
+}
+
+.hero__title {
+  margin: 18px 0 24px;
+  font-size: clamp(52px, 8.6vw, 120px);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  animation: tear 0.36s steps(3) both;
+}
+
+.hero__lead {
+  max-width: 60ch;
+  margin-bottom: 18px;
+  font-size: 17px;
+  text-wrap: pretty;
+}
+
+.hero__stage .hero__lead {
+  max-width: 30ch;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.hero__lead--muted {
+  color: var(--muted);
+}
+
+/* Introduction left, quality manifesto right, "right now" strip under both. */
+.hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: clamp(28px, 4vw, 64px);
+  margin-top: 44px;
+}
+
+.hero__intro,
+.hero__aside {
+  min-width: 0;
+}
+
+.hero__intro .tag-row {
+  margin-top: 26px;
+}
+
+.hero__full {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 960px) {
+  .hero__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* On a phone the city comes first and the name sits at its foot. */
+@media (max-width: 760px) {
+  .hero__stage {
+    justify-content: flex-end;
+    min-height: calc(clamp(640px, 88vh, 760px) - 248px);
+    padding: 90px 0 104px;
+  }
+
+  .hero__title {
+    margin: 12px 0;
+  }
+
+  .hero__stage .hero__lead {
+    font-size: 17px;
+  }
+
+  .stage-hud {
+    left: clamp(18px, 4vw, 56px);
+    right: auto;
+    bottom: 32px;
+  }
+
+  .page-header {
+    min-height: 232px;
+  }
+}
+
+/* ---------- tags ---------- */
+
+.tag-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tag {
+  display: inline-block;
+  padding: 6px 16px 6px 12px;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
+  transition: background 0.15s, color 0.15s;
+}
+
+/* Skills: hovering one lights its sign in the city. */
+.tag--skill {
+  padding: 8px 20px 8px 15px;
+  font-size: 17px;
+  background: var(--ice-tint);
+  color: var(--ice);
+}
+
+.tag--skill:hover {
+  background: var(--ice);
+  color: var(--bg);
+}
+
+.tag--value {
+  background: var(--raised);
+  color: var(--text);
+}
+
+/* ---------- cards ---------- */
+
+.card {
+  padding: clamp(22px, 2.6vw, 32px);
+}
+
+.card-grid {
+  --card-min: 320px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min)), 1fr));
+  gap: var(--space-4);
+}
+
+.card-grid--wide {
+  --card-min: 440px;
+}
+
+/* ---------- "right now" strip ---------- */
+
+.fact-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  padding: 0;
+}
+
+.fact-card__label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 26px;
+  background: var(--signal);
+  color: var(--on-signal);
+  font: 700 20px/1.2 var(--font-display);
+}
+
+.fact-card__dot {
+  width: 11px;
+  height: 11px;
+  background: var(--on-signal);
+  animation: pulse 1.8s steps(2) infinite;
+}
+
+.fact-card__rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+}
+
+.fact-card__rows > div {
+  padding: 20px 26px;
+  border-left: 1px solid var(--edge);
+}
+
+.fact-card__rows span {
+  display: block;
+  color: var(--muted);
+  font-size: 14.5px;
+}
+
+/* The dot joins label and value on one line; here they stack. */
+.fact-card__rows .fact-card__separator {
+  display: none;
+}
+
+.fact-card__rows strong {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+@media (max-width: 760px) {
+  .fact-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fact-card__rows > div {
+    border-left: 0;
+    border-top: 1px solid var(--edge);
+    padding: 16px 22px;
+  }
+}
+
+/* ---------- quality manifesto ---------- */
+
+.quality-card {
+  --cut: var(--cut-lg);
+  padding: clamp(24px, 3vw, 42px);
+}
+
+.quality-card h2 {
+  margin-bottom: 16px;
+  font-size: clamp(26px, 2.6vw, 34px);
+}
+
+.quality-card__intro {
+  margin-bottom: 22px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.quality-card__label {
+  margin-bottom: 10px;
+  color: var(--ice);
+  font-weight: 600;
+}
+
+.quality-card .tag-row {
+  margin-bottom: 24px;
+}
+
+.quality-card__text {
+  margin-bottom: 16px;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.quality-card__text:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- blog: the unlit sign ---------- */
+
+.post-excerpt {
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.post-link {
+  margin-top: 8px;
+}
+
+.empty-card {
+  --cut: var(--cut-lg);
+  max-width: 720px;
+  padding: clamp(30px, 5vw, 60px);
+}
+
+.empty-card h2 {
+  margin-bottom: 14px;
+  color: transparent;
+  font-size: clamp(34px, 5vw, 58px);
+  font-weight: 800;
+  line-height: 1;
+  -webkit-text-stroke: 1.5px var(--text);
+}
+
+.empty-card p {
+  color: var(--muted);
+  max-width: 46ch;
+}
+
+/* ---------- status tag ---------- */
+
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 14px 3px 9px;
+  font: 600 13px/1.5 var(--font-mono);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+}
+
+.status-tag::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+}
+
+.status-tag--ok {
+  background: var(--ice-tint);
+  color: var(--ice);
+}
+
+.status-tag--ok::before {
+  animation: pulse 1.4s steps(2) infinite;
+}
+
+.status-tag--warn {
+  background: var(--signal);
+  color: var(--on-signal);
+}
+
+.status-tag--danger {
+  background: var(--flare-tint);
+  color: var(--flare);
+}
+
+.status-tag--muted {
+  background: var(--raised);
+  color: var(--text);
+}
+
+/* Archived work is finished, not live: a hollow lamp. */
+.status-tag--muted::before {
+  background: none;
+  border: 1.5px solid currentColor;
+}
+
+/* Colour marks a highlight here, so the word is for screen readers only. */
+.highlight-tag {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+/* ---------- experiment cards ---------- */
+
+.exp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.exp-card:hover {
+  --line: var(--ice);
+}
+
+.exp-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.exp-card__id {
+  color: var(--muted);
+  font: 500 13.5px var(--font-mono);
+}
+
+.exp-card__title {
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+/* The title link covers the whole card, so it opens by keyboard as well. */
+.exp-card__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.exp-card__title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.exp-card__title a:focus-visible {
+  outline: none;
+}
+
+/* The ring goes round what the link covers: the card, inside its clipped edge. */
+.exp-card__title a:focus-visible::after {
+  outline: 2px solid var(--focus);
+  outline-offset: -5px;
+}
+
+.exp-card__desc {
+  flex: 1;
+  color: var(--muted);
+}
+
+.exp-card .link-row {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+}
+
+/*
+ * Highlighted experiment: the only full-signal surface on the page. It takes
+ * the whole row and carries its own id as a cropped sign.
+ */
+.exp-card--highlighted {
+  --cut: var(--cut-lg);
+  --face: var(--signal);
+  --line: var(--signal);
+  /* At night the focus colour is signal too, which would vanish on the plate. */
+  --focus: var(--on-signal);
+  grid-column: 1 / -1;
+  min-height: 232px;
+  padding-right: 47%;
+  overflow: hidden;
+  color: var(--on-signal);
+}
+
+.exp-card--highlighted:hover {
+  --face: var(--signal-hover);
+  --line: var(--signal-hover);
+}
+
+.exp-card--highlighted::after {
+  content: attr(data-id);
+  white-space: nowrap;
+  position: absolute;
+  z-index: -1;
+  right: -0.06em;
+  bottom: -0.2em;
+  color: var(--on-signal);
+  font: 900 clamp(88px, 11.6vw, 164px)/1 var(--font-display);
+  letter-spacing: -0.04em;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.exp-card--highlighted:hover::after {
+  transform: translateX(-10px);
+}
+
+.exp-card--highlighted .status-tag {
+  background: var(--on-signal);
+  color: var(--signal);
+}
+
+.exp-card--highlighted .exp-card__id,
+.exp-card--highlighted .exp-card__desc {
+  color: var(--on-signal-muted);
+}
+
+.exp-card--highlighted .exp-card__title {
+  font-size: clamp(28px, 3.6vw, 46px);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.exp-card--highlighted .exp-card__desc {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.exp-card--highlighted .arrow-link {
+  color: var(--on-signal);
+}
+
+@media (max-width: 760px) {
+  .exp-card--highlighted {
+    padding-right: 22px;
+    padding-bottom: 92px;
+  }
+}
+
+/* ---------- links and small buttons ---------- */
+
+.link-row {
+  display: flex;
+  gap: 6px 20px;
+  flex-wrap: wrap;
+}
+
+.arrow-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  color: var(--ice);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.arrow-link:hover {
+  text-decoration: underline;
+}
+
+.arrow-link .icon {
+  transition: transform 0.2s;
+}
+
+.arrow-link:hover .icon {
+  transform: translate(2px, -2px);
+}
+
+.back-button {
+  --cut: var(--cut-sm);
+  --line: var(--edge-strong);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  margin-bottom: 68px;
+  padding: 0 20px 0 14px;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back-button:hover {
+  --face: var(--raised);
+  color: var(--text);
+}
+
+/* ---------- experiment detail ---------- */
+
+.detail {
+  padding-top: 26px;
+}
+
+.detail > .panel {
+  max-width: 920px;
+}
+
+.detail > .exp-card__meta {
+  margin-bottom: 14px;
+}
+
+.detail > .link-row {
+  margin-bottom: 40px;
+}
+
+.detail__missing {
+  color: var(--muted);
+}
+
+.detail__title {
+  max-width: 17em;
+  margin-bottom: 12px;
+  font-size: clamp(32px, 4.4vw, 56px);
+  font-weight: 800;
+  line-height: 1.03;
+  letter-spacing: -0.01em;
+}
+
+.detail__note {
+  max-width: 600px;
+  margin-bottom: 14px;
+  font-size: 18px;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+
+/* ---------- panel ---------- */
+
+.panel {
+  --cut: var(--cut-lg);
+}
+
+.panel__label {
+  display: inline-block;
+  padding: 6px 18px;
+  background: var(--raised);
+  color: var(--text);
+  font: 600 13.5px/1.6 var(--font-mono);
+}
+
+.panel__body {
+  padding: 26px clamp(20px, 3.4vw, 48px) clamp(32px, 4vw, 52px);
+}
+
+/* ---------- timeline ---------- */
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The period hangs in the left column so the years read as one list. */
+.timeline-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  column-gap: 64px;
+  padding-bottom: clamp(44px, 5vw, 68px);
+}
+
+.timeline-item > :not(.timeline-item__node) {
+  grid-column: 2;
+}
+
+/* The rail. */
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: 241px;
+  top: 12px;
+  bottom: -12px;
+  width: 2px;
+  background: var(--edge);
+}
+
+.timeline-item:last-child::before {
+  bottom: 0;
+}
+
+.timeline-item__node {
+  position: absolute;
+  left: 235px;
+  top: 13px;
+  width: 14px;
+  height: 14px;
+  background: var(--bg);
+  border: 2px solid var(--edge-strong);
+}
+
+/* The newest job is live: its lamp is on. */
+.timeline-item:first-child .timeline-item__node {
+  background: var(--signal);
+  border-color: var(--signal);
+  box-shadow: 0 0 0 6px var(--bg), 0 0 0 8px var(--signal);
+}
+
+[data-theme='light'] .timeline-item:first-child .timeline-item__node {
+  border-color: var(--on-signal);
+  box-shadow: 0 0 0 6px var(--bg), 0 0 0 8px var(--on-signal);
+}
+
+.timeline-item > .timeline-item__meta {
+  grid-column: 1;
+  grid-row: 1 / span 9;
+}
+
+.timeline-item__period {
+  position: sticky;
+  top: 24px;
+  display: block;
+  font: 700 22px/1.35 var(--font-display);
+}
+
+.timeline-item__title {
+  font-size: clamp(26px, 3vw, 36px);
+}
+
+.timeline-item__subtitle {
+  display: block;
+  margin: 4px 0 6px;
+  color: var(--ice);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.entry-bullets {
+  margin-top: 12px;
+  max-width: 720px;
+  color: var(--muted);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.entry-bullets li {
+  position: relative;
+  padding-left: 24px;
+}
+
+.entry-bullets li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.68em;
+  width: 10px;
+  height: 2px;
+  background: var(--ice);
+}
+
+@media (max-width: 860px) {
+  .timeline-item {
+    display: block;
+    padding-left: 30px;
+  }
+
+  .timeline-item::before {
+    left: 6px;
+  }
+
+  .timeline-item__node {
+    left: 0;
+  }
+
+  .timeline-item__period {
+    position: static;
+    margin-bottom: 4px;
+    font-size: 19px;
+  }
+}
+
+/* ---------- loading and error line ---------- */
+
+.state-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 20px 9px 14px;
+  background: var(--ice-tint);
+  color: var(--ice);
+  font: 600 14px var(--font-mono);
+}
+
+.state-line::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  background: currentColor;
+  animation: pulse 0.9s steps(2) infinite;
+}
+
+.state-line--error {
+  background: var(--flare-tint);
+  color: var(--flare);
+}
+
+/* ---------- project cards ---------- */
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.project-card__head {
+  display: flex;
+  align-items: baseline;
+  gap: 4px 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.project-card__head h3 {
+  font-size: clamp(26px, 2.4vw, 34px);
+  font-weight: 800;
+}
+
+.project-card__repo {
+  color: var(--muted);
+  font: 500 13.5px var(--font-mono);
+}
+
+.readme-preview {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  color: var(--muted);
+}
+
+.readme-preview__rendered {
+  max-height: clamp(260px, 32vw, 380px);
+  overflow: hidden;
+}
+
+.readme-preview__rendered--clipped {
+  mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+}
+
+.readme-preview__rendered .markdown-body {
+  font-size: 15px;
+}
+
+.readme-preview__rendered .markdown-body h1 { font-size: 21px; }
+.readme-preview__rendered .markdown-body h2 { font-size: 18px; }
+.readme-preview__rendered .markdown-body :is(h3, h4) { font-size: 16px; }
+
+.readme-preview__rendered .markdown-body img {
+  max-height: 260px;
+  object-fit: contain;
+}
+
+.readme-preview__continue {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  min-height: 32px;
+  margin-top: auto;
+  padding-top: 14px;
+  color: var(--ice);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.readme-preview__continue:hover {
+  text-decoration: underline;
+}
+
+/* ---------- rendered markdown ---------- */
+
+.markdown-body {
+  color: var(--text);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.markdown-body .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
+
+.markdown-body :is(h1, h2, h3, h4) {
+  margin: 1.6em 0 0.5em;
+}
+
+.markdown-body :is(h1, h2, p):first-child {
+  margin-top: 0;
+}
+
+.markdown-body h1 { font-size: 32px; }
+.markdown-body h2 { font-size: 25px; }
+.markdown-body h3 { font-size: 20px; }
+.markdown-body h4 { font-size: 17px; }
+
+.markdown-body :is(p, ul, ol, table, blockquote) {
+  margin: 0 0 1em;
+}
+
+.markdown-body :is(ul, ol) {
+  padding-left: 22px;
+}
+
+.markdown-body li {
+  margin: 0.3em 0;
+}
+
+.markdown-body li::marker {
+  color: var(--ice);
+}
+
+.markdown-body img {
+  display: block;
+  max-width: 100%;
+  margin: 1.2em 0;
+}
+
+.markdown-body code {
+  padding: 2px 6px;
+  background: var(--raised);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+.markdown-body pre {
+  margin: 0 0 1em;
+  padding: 16px 18px;
+  overflow-x: auto;
+  background: var(--raised);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.markdown-body pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.markdown-body blockquote {
+  padding: 12px 18px;
+  background: var(--raised);
+}
+
+.markdown-body blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+/* A quote is already a raised well, so code inside it drops back to surface. */
+.markdown-body blockquote :not(pre) > code {
+  background: var(--surface);
+}
+
+.markdown-body table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.markdown-body :is(th, td) {
+  padding: 7px 14px 7px 0;
+  border-bottom: 1px solid var(--edge);
+  text-align: left;
+}
+
+.markdown-body hr {
+  height: 1px;
+  margin: 1.6em 0;
+  border: 0;
+  background: var(--edge);
+}
+
+/* ---------- footer ---------- */
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: var(--space-7);
+  padding-top: 22px;
+  border-top: 1px solid var(--edge);
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.footer a {
+  color: inherit;
+}
+
+.footer a:hover {
+  color: var(--ice);
+}

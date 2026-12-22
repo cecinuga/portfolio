@@ -1,14 +1,14 @@
 import { useEffect } from 'react'
-import { PageHeader } from '../components/PageHeader'
 import { StateLine } from '../components/StateLine'
-import { Timeline, TimelineItem } from '../components/Timeline'
+import { Timeline } from '../components/Timeline'
+import { useKit } from '../designs/AppearanceContext'
 import { useResume } from '../hooks/useResume'
 import { trackEvent } from '../utils/analytics'
 import { findSection, type ResumeEntry } from '../utils/resumeParser'
 
 function EntryBullets({ bullets }: { bullets: string[] }) {
   return (
-    <ul className="entry-bullets" style={{ marginTop: 12 }}>
+    <ul className="entry-bullets">
       {bullets.map((bullet) => (
         <li key={bullet}>{bullet}</li>
       ))}
@@ -17,6 +17,7 @@ function EntryBullets({ bullets }: { bullets: string[] }) {
 }
 
 function ExperienceTimeline({ entries }: { entries: ResumeEntry[] }) {
+  const { TimelineItem } = useKit()
   return (
     <Timeline>
       {entries.map((entry) => (
@@ -34,6 +35,7 @@ function ExperienceTimeline({ entries }: { entries: ResumeEntry[] }) {
 }
 
 export function WorkExperience() {
+  const { PageHeader } = useKit()
   const { data: resume, loading, error } = useResume()
   const experience = resume ? findSection(resume, 'EXPERIENCE') : undefined
 

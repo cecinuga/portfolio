@@ -1,13 +1,15 @@
 import { Link } from 'react-router-dom'
 import { config } from '../config'
+import { useKit } from '../designs/AppearanceContext'
 import { trackEvent } from '../utils/analytics'
+import { DesignSwitcher } from './DesignSwitcher'
 import { DownloadIcon } from './Icons'
 import { NavMenu } from './NavMenu'
 import { SocialBar } from './SocialBar'
-import { ThemeToggle } from './ThemeToggle'
 
-/** Site header: brand, socials, resume download, theme toggle and navigation. */
+/** Site header: brand, socials, resume download, design menu, theme toggle and navigation. */
 export function Header() {
+  const { ThemeToggle } = useKit()
   return (
     <header className="header">
       <div className="header__top">
@@ -21,14 +23,15 @@ export function Header() {
         <div className="header__right">
           <SocialBar socials={config.socials} />
           <a
-            className="resume-button"
+            className="resume-button key key--red"
             href={config.resume.download}
             download
             onClick={() => trackEvent('resume_download', { file: config.resume.download })}
           >
-            <DownloadIcon size={15} />
+            <DownloadIcon />
             Resume
           </a>
+          <DesignSwitcher />
           <ThemeToggle />
         </div>
       </div>

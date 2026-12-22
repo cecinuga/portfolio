@@ -9,3 +9,5 @@ Matteo Marchetti - Resume.pdf
 .env
 .env.*
 !.env.example
+
+wasm/network/target

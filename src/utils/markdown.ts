@@ -1,5 +1,4 @@
 import DOMPurify from 'dompurify'
-import katex from 'katex'
 import { marked } from 'marked'
 
 /** True for URLs that must not be rebased (already absolute or in-page). */
@@ -21,45 +20,46 @@ const MATH_PLACEHOLDER_RE = /KATEXMATH(\d+)ENDMATH/g
 const CODE_PLACEHOLDER = (i: number) => `KATEXCODE${i}ENDCODE`
 const CODE_PLACEHOLDER_RE = /KATEXCODE(\d+)ENDCODE/g
 
+interface Expression {
+  source: string
+  displayMode: boolean
+}
+
 /**
  * Pulls LaTeX math (`$$...$$` block, `$...$` inline) out of the raw markdown
  * before it reaches `marked`, so `_`/`*`/`\` inside the math never gets
- * mangled by markdown emphasis/escaping rules, and renders each expression
- * to KaTeX HTML. Fenced/inline code is left untouched. Returns the markdown
- * with placeholders in place of math, and the rendered HTML to splice back in.
+ * mangled by markdown emphasis/escaping rules. Fenced/inline code is left
+ * untouched. Returns the markdown with placeholders in place of math, and the
+ * expressions to render and splice back in.
  */
-function extractMath(markdown: string): { markdown: string; rendered: string[] } {
-  const rendered: string[] = []
-
-  const renderOne = (src: string, displayMode: boolean): string => {
-    try {
-      return katex.renderToString(src, { displayMode, throwOnError: false })
-    } catch {
-      return displayMode ? `$$${src}$$` : `$${src}$`
-    }
+function extractMath(markdown: string): { markdown: string; expressions: Expression[] } {
+  const expressions: Expression[] = []
+  const take = (source: string, displayMode: boolean): string => {
+    expressions.push({ source: source.trim(), displayMode })
+    return MATH_PLACEHOLDER(expressions.length - 1)
   }
 
   // Protect fenced/inline code so `$` inside code blocks is never treated as math.
   const codeSlots: string[] = []
-  let withoutCode = markdown.replace(
-    /```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]*`/g,
-    (match) => {
+  const withoutMath = markdown
+    .replace(/```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]*`/g, (match) => {
       codeSlots.push(match)
       return CODE_PLACEHOLDER(codeSlots.length - 1)
-    },
-  )
+    })
+    .replace(/\$\$([\s\S]+?)\$\$/g, (_m, source: string) => take(source, true))
+    .replace(/\$([^\s$][^$\n]*?)\$/g, (_m, source: string) => take(source, false))
 
-  withoutCode = withoutCode.replace(/\$\$([\s\S]+?)\$\$/g, (_m, src: string) => {
-    rendered.push(renderOne(src.trim(), true))
-    return MATH_PLACEHOLDER(rendered.length - 1)
-  })
-  withoutCode = withoutCode.replace(/\$([^\s$][^$\n]*?)\$/g, (_m, src: string) => {
-    rendered.push(renderOne(src.trim(), false))
-    return MATH_PLACEHOLDER(rendered.length - 1)
-  })
+  return {
+    markdown: withoutMath.replace(CODE_PLACEHOLDER_RE, (_m, i: string) => codeSlots[Number(i)]),
+    expressions,
+  }
+}
 
-  const restored = withoutCode.replace(CODE_PLACEHOLDER_RE, (_m, i: string) => codeSlots[Number(i)])
-  return { markdown: restored, rendered }
+/** KaTeX is larger than the rest of the site, so only a README with math loads it. */
+async function renderExpressions(expressions: Expression[]): Promise<string[]> {
+  if (expressions.length === 0) return []
+  const { renderMath } = await import('./math')
+  return expressions.map(({ source, displayMode }) => renderMath(source, displayMode))
 }
 
 /**
@@ -69,12 +69,13 @@ function extractMath(markdown: string): { markdown: string; rendered: string[] }
  * so diagrams and screenshots committed next to the README load correctly;
  * relative document links are rebased onto `linkBase` (github.com blob view).
  */
-export function renderMarkdown(
+export async function renderMarkdown(
   markdown: string,
   assetBase: string,
   linkBase: string,
-): string {
-  const { markdown: withPlaceholders, rendered } = extractMath(markdown)
+): Promise<string> {
+  const { markdown: withPlaceholders, expressions } = extractMath(markdown)
+  const rendered = await renderExpressions(expressions)
   let dirty = marked.parse(withPlaceholders, { gfm: true, async: false }) as string
   dirty = dirty.replace(MATH_PLACEHOLDER_RE, (_m, i: string) => rendered[Number(i)])
   const clean = DOMPurify.sanitize(dirty, { ADD_TAGS: ['annotation', 'semantics'] })

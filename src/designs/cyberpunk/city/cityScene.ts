@@ -531,6 +531,7 @@ export function createCityScene(canvas: HTMLCanvasElement, options: CityOptions)
 
   function loop(now: number) {
     frame = 0
+    if (gl.isContextLost()) return
     const elapsed = previous ? (now - previous) / 1000 : 0.016
     previous = now
     if (!options.reducedMotion) adaptQuality(elapsed)

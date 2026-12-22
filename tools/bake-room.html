@@ -1,0 +1,77 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Bake the room of the Retro machine</title>
+<!--
+  Writes src/designs/retro/machine/room.txt: the light that the machine reflects,
+  and the table that says how much of it. Nothing here is part of the site, and
+  it only has to run again to change the room. Open this file in a browser that is
+  online, and save the text it downloads over the old one. The ranges that it
+  shows go into LEVELS in room.ts.
+
+  The room and its blur are three.js's own: RoomEnvironment and PMREMGenerator,
+  with the same 0.04 of softness as the original design.
+-->
+<script type="importmap">
+  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }
+</script>
+<pre id="log">Baking…</pre>
+<script type="module">
+  import * as THREE from 'three'
+  import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/environments/RoomEnvironment.js'
+  import { getDFGLUT } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/src/renderers/shaders/DFGLUTData.js'
+
+  const BASE = 91
+  const FULL_SIDE = 256
+  const LEVELS = [2, 3, 4, 5]
+  const character = (value) => String.fromCharCode(value + (value > 56 ? 36 : 35))
+
+  const renderer = new THREE.WebGLRenderer()
+  const target = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04)
+  const gl = renderer.getContext()
+  gl.getExtension('EXT_color_buffer_float')
+  gl.bindFramebuffer(gl.FRAMEBUFFER, gl.createFramebuffer())
+  const cube = renderer.properties.get(target.texture).__webglTexture
+
+  /** One face of one level. The room is grey, so its red says it all. */
+  function readFace(level, face) {
+    const side = FULL_SIDE >> level
+    const rgba = new Float32Array(side * side * 4)
+    const which = gl.TEXTURE_CUBE_MAP_POSITIVE_X + face
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, which, cube, level)
+    gl.readPixels(0, 0, side, side, gl.RGBA, gl.FLOAT, rgba)
+    return Array.from({ length: side * side }, (_, i) => Math.log2(rgba[i * 4]))
+  }
+
+  let text = ''
+  const lines = []
+  for (const level of LEVELS) {
+    const side = FULL_SIDE >> level
+    const faces = [0, 1, 2, 3, 4, 5].map((face) => readFace(level, face))
+    const darkest = Math.min(...faces.map((face) => Math.min(...face)))
+    const brightest = Math.max(...faces.map((face) => Math.max(...face)))
+    lines.push(`{ side: ${side}, darkest: ${darkest.toFixed(4)}, brightest: ${brightest.toFixed(4)} }`)
+    for (const face of faces) {
+      const steps = face.map((v) => Math.round(((v - darkest) / (brightest - darkest)) * (BASE - 1)))
+      steps.forEach((step, i) => {
+        // The same guess as the reader in room.ts makes.
+        const left = steps[i - 1]
+        const above = steps[i - side]
+        const guess =
+          i === 0 ? 0 : i < side ? left : i % side ? left + above - steps[i - side - 1] : above
+        text += character((((step - guess + (BASE >> 1)) % BASE) + BASE) % BASE)
+      })
+    }
+  }
+  for (const half of getDFGLUT().image.data) {
+    const value = Math.round(THREE.DataUtils.fromHalfFloat(half) * (BASE * BASE - 1))
+    text += character(Math.floor(value / BASE)) + character(value % BASE)
+  }
+
+  document.getElementById('log').textContent = lines.join('\n')
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }))
+  link.download = 'room.txt'
+  link.textContent = 'room.txt'
+  document.body.append(link)
+  link.click()
+</script>

@@ -1,40 +1,38 @@
-import { DATASETS, makeDataset, Mlp, type DatasetName, type Point } from './mlp'
+import { DATASETS, makeDataset, type DatasetName, type Point } from './datasets'
+import { COLUMNS, POINTS, ROWS, type Network } from './network'
 
 /** Screen colours. They belong to the phosphor, so they ignore the theme. */
 const TUBE = '#0b1f1d'
-const MINT = [132, 232, 190]
-const AMBER = [242, 181, 49]
+const MINT = 'rgb(132 232 190)'
+const AMBER = 'rgb(242 181 49)'
 const TEXT = '#d9f5e6'
 
-const COLUMNS = 64
-const ROWS = 48
-const POINTS = 140
 const MAX_EPOCHS = 1400
 const GOAL = 0.02
 const LEARNING_RATE = 0.012
+/** Rate of the single step behind the first picture. */
+const FIRST_RATE = 0.02
 
 /**
  * Runs one training session and paints it: the class probability of every
  * cell of the plane, the training points, and the live epoch and loss.
  */
 export class Trainer {
-  readonly canvas: HTMLCanvasElement
   done = false
   private run = 0
   private dataset: DatasetName = DATASETS[0]
   private points: Point[] = []
-  private net = new Mlp(1)
   private field: HTMLCanvasElement
-  private pixels: ImageData
 
-  constructor(canvas: HTMLCanvasElement = document.createElement('canvas')) {
-    this.canvas = canvas
+  constructor(
+    private canvas: HTMLCanvasElement,
+    private network: Network,
+  ) {
     canvas.width = 640
     canvas.height = 480
     this.field = document.createElement('canvas')
     this.field.width = COLUMNS
     this.field.height = ROWS
-    this.pixels = new ImageData(COLUMNS, ROWS)
     this.restart(0)
   }
 
@@ -43,19 +41,18 @@ export class Trainer {
     this.run = run
     this.dataset = DATASETS[run % DATASETS.length]
     this.points = makeDataset(this.dataset, POINTS, 11 + run)
-    this.net = new Mlp(7 + run * 13)
+    this.network.restart(this.points, 7 + run * 13)
+    this.network.train(1, FIRST_RATE, GOAL)
     this.done = false
-    this.net.step(this.points)
     this.paint()
   }
 
   /** Advances training by some epochs and repaints. */
   advance(epochs: number): void {
     if (this.done) return
-    for (let i = 0; i < epochs && !this.done; i++) {
-      this.net.step(this.points, LEARNING_RATE)
-      this.done = this.net.loss < GOAL || this.net.epoch >= MAX_EPOCHS
-    }
+    const { network } = this
+    network.train(Math.min(epochs, MAX_EPOCHS - network.epoch), LEARNING_RATE, GOAL)
+    this.done = network.loss < GOAL || network.epoch >= MAX_EPOCHS
     this.paint()
   }
 
@@ -65,28 +62,13 @@ export class Trainer {
   }
 
   private paint(): void {
-    const { canvas, field, pixels, net } = this
+    const { canvas, field, network } = this
     const context = canvas.getContext('2d')
     const fieldContext = field.getContext('2d')
     if (!context || !fieldContext) return
     const { width, height } = canvas
 
-    for (let row = 0; row < ROWS; row++) {
-      for (let column = 0; column < COLUMNS; column++) {
-        const p = net.predict(
-          (((column + 0.5) / COLUMNS) * 2 - 1) * 1.33,
-          ((row + 0.5) / ROWS) * 2 - 1,
-        )
-        const hue = p > 0.5 ? AMBER : MINT
-        const strength = 0.1 + 0.5 * Math.abs(p - 0.5) * 2
-        const offset = (row * COLUMNS + column) * 4
-        pixels.data[offset] = 11 + (hue[0] - 11) * strength
-        pixels.data[offset + 1] = 31 + (hue[1] - 31) * strength
-        pixels.data[offset + 2] = 29 + (hue[2] - 29) * strength
-        pixels.data[offset + 3] = 255
-      }
-    }
-    fieldContext.putImageData(pixels, 0, 0)
+    fieldContext.putImageData(network.paint(), 0, 0)
     context.imageSmoothingEnabled = false
     context.drawImage(field, 0, 0, width, height)
 
@@ -100,7 +82,7 @@ export class Trainer {
       const y = ((point.y + 1) / 2) * height
       context.fillStyle = TUBE
       context.fillRect(x - 8, y - 8, 16, 16)
-      context.fillStyle = `rgb(${(point.label ? AMBER : MINT).join(' ')})`
+      context.fillStyle = point.label ? AMBER : MINT
       context.fillRect(x - 5, y - 5, 10, 10)
     }
 
@@ -110,10 +92,10 @@ export class Trainer {
     context.font = '700 30px "Courier Prime", ui-monospace, monospace'
     context.textBaseline = 'middle'
     context.textAlign = 'left'
-    context.fillText(`epoch ${String(net.epoch).padStart(4, '0')}`, 54, height - 36)
+    context.fillText(`epoch ${String(network.epoch).padStart(4, '0')}`, 54, height - 36)
     context.textAlign = 'center'
     context.fillText(this.dataset, width / 2 + 14, height - 36)
     context.textAlign = 'right'
-    context.fillText(`loss ${net.loss.toFixed(3)}`, width - 54, height - 36)
+    context.fillText(`loss ${network.loss.toFixed(3)}`, width - 54, height - 36)
   }
 }

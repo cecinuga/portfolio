@@ -88,5 +88,7 @@ function bootDesign(): Plugin {
 
 export default defineConfig({
   plugins: [react(), serveRootResume(), bootDesign()],
+  // Lets a script carry a small WebAssembly module inside itself (`?inline`).
+  assetsInclude: ['**/*.wasm'],
   build: { target: 'es2022' },
 })

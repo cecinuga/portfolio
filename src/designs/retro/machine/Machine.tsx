@@ -1,9 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { MachinePalette, MachineScene } from './scene'
+import { useGpu } from '../../../gl/useGpu'
+import { once, useOnce } from '../../../utils/once'
+import { network } from './network'
+import type { MachineScene } from './scene'
 import { Trainer } from './trainer'
 
 const EPOCHS_PER_SECOND = 22
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
+
+/** The 3D model is a file of its own: the page and its flat screen are there before it. */
+const model = once(() => import('./scene'))
+
+/** Fetches what the machine needs, see `DesignKit.prepare`. */
+export const prepareMachine = () => Promise.all([network.load(), model.load()])
+
+/** Font of the key legends. They are painted once, so it has to be there. */
+const LEGEND_FONT = '600 40px Archivo'
 
 interface MachineProps {
   /** One plain sentence about what the screen is showing. */
@@ -11,19 +23,6 @@ interface MachineProps {
   /** Label of the button that does the same as the machine's red key. */
   action: string
   onRetrain?: () => void
-}
-
-function readPalette(): MachinePalette {
-  const style = getComputedStyle(document.documentElement)
-  const token = (name: string) => style.getPropertyValue(`--${name}`).trim()
-  return {
-    body: token('petrol'),
-    head: token('shell'),
-    key: token('shell'),
-    accent: token('mustard'),
-    red: token('red-key'),
-    dark: token('tube'),
-  }
 }
 
 /**
@@ -39,6 +38,9 @@ export function Machine({ caption, action, onRetrain }: MachineProps) {
   const sceneRef = useRef<MachineScene | null>(null)
   const wakeRef = useRef<() => void>(() => {})
   const [ready, setReady] = useState(false)
+  const loadedNetwork = useOnce(network)
+  const loadedModel = useOnce(model)
+  const gpu = useGpu(stageRef)
 
   const retrain = useCallback(() => {
     const trainer = trainerRef.current
@@ -53,11 +55,11 @@ export function Machine({ caption, action, onRetrain }: MachineProps) {
 
   // Training and drawing share one loop, which sleeps when nothing changes.
   useEffect(() => {
-    const picture = pictureRef.current
-    const stage = stageRef.current
-    if (!picture || !stage) return
+    if (!loadedNetwork) return
+    const picture = pictureRef.current!
+    const stage = stageRef.current!
     const motion = window.matchMedia(REDUCED_MOTION)
-    const trainer = new Trainer(picture)
+    const trainer = new Trainer(picture, loadedNetwork)
     trainerRef.current = trainer
     if (motion.matches) trainer.finish()
 
@@ -65,7 +67,6 @@ export function Machine({ caption, action, onRetrain }: MachineProps) {
     let last = 0
     let owed = 0
     let onScreen = true
-    let disposed = false
 
     const tick = (now: number) => {
       frame = 0
@@ -85,7 +86,7 @@ export function Machine({ caption, action, onRetrain }: MachineProps) {
       else last = 0
     }
     const wake = () => {
-      if (!frame && onScreen && !document.hidden && !disposed) frame = requestAnimationFrame(tick)
+      if (!frame && onScreen && !document.hidden) frame = requestAnimationFrame(tick)
     }
     wakeRef.current = wake
 
@@ -95,22 +96,6 @@ export function Machine({ caption, action, onRetrain }: MachineProps) {
       wake()
     })
     visibility.observe(stage)
-
-    const size = new ResizeObserver(() => {
-      if (!stage.clientWidth || !stage.clientHeight) return
-      sceneRef.current?.resize(stage.clientWidth, stage.clientHeight)
-      // Resizing clears the canvas, so draw at once, even while off screen.
-      sceneRef.current?.render(performance.now())
-      wake()
-    })
-    size.observe(stage)
-
-    // The enamel follows the light and dark tokens.
-    const theme = new MutationObserver(() => {
-      sceneRef.current?.setPalette(readPalette())
-      wake()
-    })
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
 
     // Typing anywhere on the page sinks the matching key.
     const onKeyDown = (event: KeyboardEvent) => {
@@ -126,37 +111,67 @@ export function Machine({ caption, action, onRetrain }: MachineProps) {
     }
     motion.addEventListener('change', onMotionChange)
 
-    void import('./scene')
-      .then(async ({ MachineScene }) => {
-        // The key legends are drawn once, so their font has to be there.
-        await document.fonts.load('600 40px Archivo').catch(() => undefined)
-        if (disposed) return
-        const scene = new MachineScene(stage, picture, readPalette())
-        scene.resize(stage.clientWidth, stage.clientHeight)
-        scene.render(performance.now(), true)
-        sceneRef.current = scene
-        setReady(true)
-        wake()
-      })
-      .catch(() => {
-        // No WebGL, or the chunk did not load: the flat screen stays.
-      })
-
     wake()
     return () => {
-      disposed = true
+      wakeRef.current = () => {}
       cancelAnimationFrame(frame)
       visibility.disconnect()
-      size.disconnect()
-      theme.disconnect()
       window.removeEventListener('keydown', onKeyDown)
       document.removeEventListener('visibilitychange', wake)
       motion.removeEventListener('change', onMotionChange)
-      sceneRef.current?.dispose()
-      sceneRef.current = null
       trainerRef.current = null
     }
-  }, [])
+  }, [loadedNetwork])
+
+  // The 3D model, once there is a picture to put on its screen.
+  useEffect(() => {
+    if (!loadedNetwork || !loadedModel || !gpu) return
+    const stage = stageRef.current!
+    let scene: MachineScene | null = null
+    let cancelled = false
+
+    const size = new ResizeObserver(() => {
+      if (!stage.clientWidth || !stage.clientHeight) return
+      scene?.resize(stage.clientWidth, stage.clientHeight)
+      // Resizing clears the canvas, so draw at once, even while off screen.
+      scene?.render(performance.now(), !sceneRef.current)
+    })
+    // The enamel follows the light and dark tokens.
+    const theme = new MutationObserver(() => {
+      scene?.paletteChanged()
+      wakeRef.current()
+    })
+
+    const build = () => {
+      if (cancelled) return
+      try {
+        scene = new loadedModel.MachineScene(stage, pictureRef.current!)
+      } catch {
+        return // No WebGL: the flat screen stays.
+      }
+      scene.whenReady(() => {
+        size.observe(stage) // Reports the size right away, which draws the first frame.
+        theme.observe(document.documentElement, { attributeFilter: ['data-theme'] })
+        requestAnimationFrame(() => {
+          if (cancelled) return
+          sceneRef.current = scene
+          setReady(true)
+          wakeRef.current()
+        })
+      })
+    }
+    if (document.fonts.check(LEGEND_FONT)) build()
+    else document.fonts.load(LEGEND_FONT).then(build, build)
+
+    return () => {
+      cancelled = true
+      size.disconnect()
+      theme.disconnect()
+      scene?.dispose()
+      sceneRef.current = null
+      setReady(false)
+    }
+  }, [loadedNetwork, loadedModel, gpu])
 
   // Drag to turn. A press on the red key retrains instead.
   useEffect(() => {

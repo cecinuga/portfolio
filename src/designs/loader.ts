@@ -1,4 +1,5 @@
 import type { DesignId } from '../config'
+import { once } from '../utils/once'
 import type { DesignKit, Font } from './types'
 import cyberpunkCss from './cyberpunk/styles/index.css?url'
 import ukiyoeCss from './ukiyo-e/styles/index.css?url'
@@ -22,8 +23,6 @@ export interface LoadedDesign {
   kit: DesignKit
   faces: FontFace[]
 }
-
-const loaded = new Map<DesignId, Promise<LoadedDesign>>()
 
 function linkFor(id: DesignId): HTMLLinkElement | null {
   return document.querySelector(`link[data-design="${id}"]`)
@@ -71,16 +70,13 @@ async function load(id: DesignId): Promise<LoadedDesign> {
   return { id, kit, faces }
 }
 
-/** Loads a design once. A failed attempt is forgotten, so the next one tries again. */
-export function loadDesign(id: DesignId): Promise<LoadedDesign> {
-  let design = loaded.get(id)
-  if (!design) {
-    design = load(id)
-    design.catch(() => loaded.delete(id))
-    loaded.set(id, design)
-  }
-  return design
+const DESIGNS = {
+  cyberpunk: once(() => load('cyberpunk')),
+  'ukiyo-e': once(() => load('ukiyo-e')),
+  retro: once(() => load('retro')),
 }
+
+export const loadDesign = (id: DesignId): Promise<LoadedDesign> => DESIGNS[id].load()
 
 /**
  * Puts a loaded design on the document. Only one stylesheet applies at a time,

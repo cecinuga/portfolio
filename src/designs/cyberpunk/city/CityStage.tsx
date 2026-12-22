@@ -18,6 +18,12 @@ export const CITY_POSES: Record<string, CameraPose> = {
 /** Below this width the title sits under the city, so the view is centred. */
 const NARROW = 760
 
+function poseFor(view: string): CameraPose {
+  // Own keys only: `view` comes from the address, and /constructor is one too.
+  const pose = Object.hasOwn(CITY_POSES, view) ? CITY_POSES[view] : CITY_POSES.home
+  return window.innerWidth < NARROW ? { ...pose, shift: 0, lift: 0 } : pose
+}
+
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 
 /** Words shown as rooftop signs. */
@@ -41,45 +47,52 @@ export function CityStage() {
   }, [])
 
   const gpu = useGpu(canvasRef)
+  const viewRef = useRef(view)
   useEffect(() => {
     if (!gpu) return
-    let scene: CityScene
-    try {
-      scene = createCityScene(canvasRef.current!, {
-        signs: SIGNS,
-        reducedMotion,
-        onReady: () => setReady(true),
-        onTelemetry: setTelemetry,
-      })
-    } catch {
-      return // No WebGL: the plain sky stays.
+    let scene: CityScene | null = null
+    let observer: IntersectionObserver | null = null
+
+    const start = () => {
+      try {
+        scene = createCityScene(canvasRef.current!, {
+          signs: SIGNS,
+          reducedMotion,
+          onReady: () => setReady(true),
+          onTelemetry: setTelemetry,
+        })
+      } catch {
+        return // No WebGL: the plain sky stays.
+      }
+      scene.setPose(poseFor(viewRef.current), true)
+      observer = new IntersectionObserver(([entry]) => scene?.setRunning(entry.isIntersecting))
+      observer.observe(stageRef.current!)
+      sceneRef.current = scene
     }
-    sceneRef.current = scene
-    const observer = new IntersectionObserver(([entry]) => scene.setRunning(entry.isIntersecting))
-    observer.observe(stageRef.current!)
+    // Opening the GPU can take a while: let the words of the page show first.
+    let wait = 3
+    let frame = 0
+    const countDown = () => {
+      if (wait-- > 0) frame = requestAnimationFrame(countDown)
+      else start()
+    }
+    countDown()
     return () => {
-      observer.disconnect()
-      scene.dispose()
+      cancelAnimationFrame(frame)
+      observer?.disconnect()
+      scene?.dispose()
       sceneRef.current = null
       setReady(false)
     }
   }, [reducedMotion, gpu])
 
-  // The first pose is taken at once, the next ones by flying there.
-  const posed = useRef<CityScene | null>(null)
   useEffect(() => {
-    const apply = (immediate: boolean) => {
-      // Own keys only: `view` comes from the address, and /constructor is one too.
-      const pose = Object.hasOwn(CITY_POSES, view) ? CITY_POSES[view] : CITY_POSES.home
-      const narrow = window.innerWidth < NARROW
-      sceneRef.current?.setPose(narrow ? { ...pose, shift: 0, lift: 0 } : pose, immediate)
-    }
-    apply(posed.current !== sceneRef.current)
-    posed.current = sceneRef.current
-    const onResize = () => apply(true)
+    viewRef.current = view
+    sceneRef.current?.setPose(poseFor(view), false)
+    const onResize = () => sceneRef.current?.setPose(poseFor(view), true)
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
-  }, [view, reducedMotion, gpu])
+  }, [view])
 
   // Hovering a skill on the page lights its sign.
   useEffect(() => {

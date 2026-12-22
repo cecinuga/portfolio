@@ -47,7 +47,8 @@ export async function readyDesign(id: DesignId): Promise<LoadedDesign> {
 function fade(change: () => void) {
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   if (still || !document.startViewTransition) change()
-  else document.startViewTransition(change)
+  // A fade is cut short when the next one starts. The change itself is still made.
+  else document.startViewTransition(change).ready.catch(() => {})
 }
 
 interface AppearanceProviderProps {
@@ -84,11 +85,11 @@ export function AppearanceProvider({ first, children }: AppearanceProviderProps)
       return
     }
     if (wanted.current !== id) return // A later pick overtook this one.
-    trackEvent('design_switch', { from: shown.current.id, to: id })
-    saveDesign(id)
 
     fade(() => {
       if (wanted.current !== id) return
+      trackEvent('design_switch', { from: shown.current.id, to: id })
+      saveDesign(id)
       const nextTheme = savedTheme() ?? defaultTheme(id)
       // The document first: scenes read their colours from the CSS as they mount.
       root.dataset.theme = nextTheme

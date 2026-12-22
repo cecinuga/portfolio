@@ -11,3 +11,100 @@
 ::view-transition-group(root) {
   animation-duration: 0.18s;
 }
+
+/* ---------- design switcher ---------- */
+
+.design-switcher {
+  position: relative;
+}
+
+.design-switcher__button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+}
+
+.design-switcher__button .design-emblem {
+  width: 26px;
+  height: 26px;
+}
+
+.design-switcher__button .icon {
+  width: 14px;
+  height: 14px;
+  transition: rotate 0.18s;
+}
+
+.design-switcher__button[aria-expanded='true'] .icon {
+  rotate: 180deg;
+}
+
+.design-switcher__button[aria-busy='true'] .design-emblem {
+  animation: design-loading 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes design-loading {
+  to {
+    opacity: 0.35;
+  }
+}
+
+.design-switcher .design-switcher__menu {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 10px);
+  right: 0;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+}
+
+.design-switcher__menu ul {
+  display: grid;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.design-switcher__option {
+  display: grid;
+  grid-template-columns: 44px 1fr 18px;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.design-switcher__option .design-emblem {
+  width: 44px;
+  height: 44px;
+}
+
+.design-switcher__option :is(.design-switcher__name, small) {
+  display: block;
+}
+
+@media (max-width: 800px) {
+  .design-switcher__button .design-switcher__name {
+    display: none;
+  }
+}
+
+/* On phones it takes the free corner next to the name, so the header stays as short as it was. */
+@media (max-width: 620px) {
+  .header__top {
+    position: relative;
+  }
+
+  .header__right {
+    flex-basis: 100%;
+  }
+
+  .design-switcher {
+    position: absolute;
+    top: 1px;
+    right: 0;
+  }
+}

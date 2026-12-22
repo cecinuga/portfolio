@@ -55,8 +55,9 @@ export type DesignId = 'cyberpunk' | 'ukiyo-e' | 'retro'
 
 export interface DesignOption {
   id: DesignId
-  /** Shown in the header menu. */
   name: string
+  /** One line about it, for the header menu. */
+  note: string
   /** Theme the design opens with until the visitor picks one. */
   theme: Theme
 }
@@ -78,6 +79,8 @@ export interface SiteConfig {
     machine: MachineCopy
   }
   designs: {
+    /** Name of the header menu. */
+    title: string
     /** What a first visit shows. */
     default: DesignId
     /** The header menu, in order. */

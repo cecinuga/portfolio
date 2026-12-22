@@ -1,1 +1,94 @@
-/* */
+/* ---------- design switcher: a small album of prints ---------- */
+
+.design-switcher__button {
+  height: 40px;
+  padding: 0 11px 0 6px;
+  border: 1.5px solid color-mix(in srgb, var(--on-ai) 38%, var(--ai-deep));
+  border-radius: var(--radius-seal);
+  background: transparent;
+  color: var(--on-ai);
+  font: 700 14px/1 var(--font-body);
+  transition:
+    background-color 0.18s,
+    color 0.18s,
+    border-color 0.18s;
+}
+
+.design-switcher__button:is(:hover, [aria-expanded='true']) {
+  background: var(--on-ai);
+  color: var(--ai-deep);
+  border-color: var(--on-ai);
+}
+
+/* The band is one line long and full; the picture says enough. */
+.design-switcher__button .design-switcher__name {
+  display: none;
+}
+
+.design-emblem {
+  border-radius: 3px 4px 3px 5px;
+}
+
+.design-switcher__menu {
+  padding: 14px 12px 12px;
+  border: 1.5px solid var(--key);
+  border-radius: var(--radius-sheet);
+  background: var(--hosho);
+  color: var(--sumi);
+  box-shadow: var(--shadow-lift);
+}
+
+.design-switcher__title {
+  margin: 0 0 8px;
+  padding: 0 8px;
+  color: var(--sumi-soft);
+  font: 700 13px/1.4 var(--font-body);
+}
+
+.design-switcher__option {
+  padding: 8px;
+  border-radius: var(--radius-sheet);
+  background: transparent;
+  color: var(--sumi);
+  transition: background-color 0.18s;
+}
+
+.design-switcher__option:hover {
+  background: var(--wash);
+}
+
+.design-switcher__option .design-switcher__name {
+  font: 400 18px/1.25 var(--font-display);
+}
+
+.design-switcher__option small {
+  color: var(--sumi-soft);
+  font: 500 14px/1.4 var(--font-body);
+}
+
+.design-switcher__option .icon {
+  color: var(--beni-ink);
+}
+
+.design-switcher__option[aria-current] {
+  background: var(--wash);
+}
+
+/* The header's focus ring is for the dark band; the menu is paper. */
+.header .design-switcher__option:focus-visible {
+  outline-color: var(--sumi);
+}
+
+@media (max-width: 620px) {
+  .design-switcher {
+    top: 16px;
+    right: var(--gutter);
+  }
+}
+
+/* The tightest width at which the band still holds everything on one line. */
+@media (min-width: 1121px) and (max-width: 1180px) {
+  .nav-menu__link {
+    padding-inline: 9px;
+  }
+}

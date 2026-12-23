@@ -168,7 +168,7 @@
       "description": "Style Transfer in Closed Form",
       "highlighted": true,
       "link": {
-        "github": "https://github.com/cecinuga/stcf/tree/main/style-transfer-world-model.v0.1"
+        "github": "https://github.com/cecinuga/ml-experiment/tree/main/style-transfer-world-model.v0.1"
       }
     }
   ],
